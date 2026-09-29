@@ -12,6 +12,14 @@ tests:
       - CONFIG_SM_MQTTC_VERSION_5_0=n
     platform_allow:
       - nrf9151dk/nrf9151/ns
+  serial_modem.nrf91m1_for_nrf9251:
+    sysbuild: true
+    build_only: true
+    extra_args:
+      - EXTRA_CONF_FILE="cmux.conf;ppp.conf;trace-backend-uart.conf;nrf-device-provisioning.conf"
+      - EXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
   serial_modem.default:
     sysbuild: true
     build_only: true
@@ -20,7 +28,6 @@ tests:
       - nrf9251dk/nrf9251/cpuapp
       - thingy91x/nrf9151/ns
     integration_platforms:
-      - nrf9251dk/nrf9251/cpuapp
       - thingy91x/nrf9151/ns
   serial_modem.minimal:
     sysbuild: true
@@ -70,11 +77,12 @@ tests:
     platform_allow:
       - nrf9151dk/nrf9151/ns
     tags: exclude_integration
-  serial_modem.dtr_enabled_nrf9251:
+  serial_modem.dtr_enabled_with_trace_nrf9251:
     sysbuild: true
     build_only: true
     extra_args:
-      - EXTRA_DTC_OVERLAY_FILE="dtr-enabled-nrf9251.overlay"
+      - EXTRA_CONF_FILE="trace-backend-uart.conf"
+      - EXTRA_DTC_OVERLAY_FILE="dtr-enabled-nrf9251.overlay;trace-backend-nrf9251.overlay"
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
     tags: exclude_integration
@@ -105,10 +113,9 @@ tests:
       - EXTRA_CONF_FILE="cmux.conf;ppp.conf"
     platform_allow:
       - nrf9151dk/nrf9151/ns
-      - nrf9251dk/nrf9251/cpuapp
       - thingy91x/nrf9151/ns
     tags: exclude_integration
-  serial_modem.ppp_cmux_with_modem_trace:
+  serial_modem.ppp_cmux_with_modem_trace_nrf9151:
     sysbuild: true
     build_only: true
     extra_args:
@@ -119,6 +126,15 @@ tests:
       - thingy91x/nrf9151/ns
     integration_platforms:
       - nrf9151dk/nrf9151/ns
+    tags: exclude_integration
+  serial_modem.ppp_cmux_with_modem_trace_nrf9251:
+    sysbuild: true
+    build_only: true
+    extra_args:
+      - EXTRA_CONF_FILE="cmux.conf;ppp.conf;trace-backend-cmux.conf"
+      - EXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
     tags: exclude_integration
   serial_modem.no_nrfcloud:
     sysbuild: true
