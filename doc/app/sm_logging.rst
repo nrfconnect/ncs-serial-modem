@@ -174,9 +174,19 @@ Configuration
 
    To also enable the modem trace backend (``AT#XTRACE``), build with the Kconfig overlay and the devicetree overlay that defines the modem trace SRAM partition:
 
-   .. code-block:: console
+   .. tabs::
 
-      west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="trace-backend-uart.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9151.overlay"
+      .. group-tab:: nRF9151 DK
+
+         .. code-block:: console
+
+            west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="trace-backend-uart.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9151.overlay"
+
+      .. group-tab:: nRF9251 DK
+
+         .. code-block:: console
+
+            west build -p -b nrf9251dk/nrf9251/cpuapp -- -DEXTRA_CONF_FILE="trace-backend-uart.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
 
 .. only:: nrf91m1
 
@@ -248,9 +258,19 @@ Configuration
 
 To use the CMUX trace backend, build the |SM| application with the trace backend configuration overlay in addition to the PPP and CMUX overlays, and the devicetree overlay that defines the modem trace SRAM partition:
 
-.. code-block:: console
+.. tabs::
 
-   west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="ppp.conf;cmux.conf;trace-backend-cmux.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9151.overlay"
+   .. group-tab:: nRF9151 DK
+
+      .. code-block:: console
+
+         west build -p -b nrf9151dk/nrf9151/ns -- -DEXTRA_CONF_FILE="ppp.conf;cmux.conf;trace-backend-cmux.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9151.overlay"
+
+   .. group-tab:: nRF9251 DK
+
+      .. code-block:: console
+
+         west build -p -b nrf9251dk/nrf9251/cpuapp -- -DEXTRA_CONF_FILE="ppp.conf;cmux.conf;trace-backend-cmux.conf" -DEXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
 
 For optimal throughput and to minimize trace data loss, configure the UART to run at maximum speed:
 
