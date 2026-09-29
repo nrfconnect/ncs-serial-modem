@@ -412,15 +412,18 @@ The following configuration files are provided:
 
 * :file:`trace-backend-cmux.conf` - Configuration file that enables CMUX modem trace backend.
   When enabled, modem traces are transmitted on a dedicated CMUX channel.
-  Must be combined with :file:`trace-backend-nrf9151.overlay`.
+  Must be combined with :file:`trace-backend-nrf9151.overlay` or :file:`trace-backend-nrf9251.overlay`.
   See the :ref:`sm_modem_trace_cmux` documentation for more information.
 
 * :file:`trace-backend-uart.conf` - Configuration file that enables the UART modem trace backend.
   Backend starts disabled and is activated at runtime using ``AT#XTRACE``.
-  Must be combined with :file:`trace-backend-nrf9151.overlay`.
+  Must be combined with :file:`trace-backend-nrf9151.overlay` or :file:`trace-backend-nrf9251.overlay`.
   See the :ref:`sm_logging_uart_backend` documentation for more information.
 
-* :file:`trace-backend-nrf9151.overlay` - Devicetree overlay that defines the SRAM partition used by the modem trace backend.
+* :file:`trace-backend-nrf9151.overlay` - Devicetree overlay that defines the SRAM partition used by the modem trace backend for the nRF9151 DK and Thingy:91 X.
+  Required when using :file:`trace-backend-uart.conf` or :file:`trace-backend-cmux.conf`.
+
+* :file:`trace-backend-nrf9251.overlay` - Devicetree overlay that defines the SRAM partition used by the modem trace backend for the nRF9251 DK.
   Required when using :file:`trace-backend-uart.conf` or :file:`trace-backend-cmux.conf`.
 
 * :file:`full-fota.conf` - Configuration file that adds full modem FOTA support.
