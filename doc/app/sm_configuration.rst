@@ -240,6 +240,31 @@ CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN - Size of the buffer for the MQTT library
    This option specifies the maximum message size which can be transmitted or received through MQTT (excluding PUBLISH payload).
    The default value is 512, meaning 512 bytes for TX and RX, respectively.
 
+.. _CONFIG_SM_MQTTC_VERSION_5_0:
+
+CONFIG_SM_MQTTC_VERSION_5_0 - MQTT 5.0 protocol support
+   This option builds the MQTT library with experimental MQTT v5.0 support.
+   It is enabled by default when :ref:`CONFIG_SM_MQTTC` is enabled.
+   See :ref:`SM_AT_MQTT` for supported features and limitations.
+
+.. _CONFIG_SM_MQTTC_TOPIC_ALIAS_MAX:
+
+CONFIG_SM_MQTTC_TOPIC_ALIAS_MAX - Maximum number of outgoing MQTT 5.0 topic aliases
+   This option sets the maximum number of topic aliases that the client assigns to the topics of its MQTT v5.0 publications.
+   The broker's limit can lower it.
+   The aliases are allocated from the heap while connected.
+   The default value is 4.
+   To disable outgoing topic aliases, set the option to 0.
+   The MQTT library option ``CONFIG_MQTT_TOPIC_ALIAS_MAX`` controls topic aliases in the opposite direction, from the broker to the client.
+   See :ref:`SM_AT_MQTT` for more information.
+
+.. _CONFIG_SM_MQTTC_PUB_PROP_BUF_SIZE:
+
+CONFIG_SM_MQTTC_PUB_PROP_BUF_SIZE - Buffer size for outgoing MQTT 5.0 message properties
+   This option sets the total size in bytes of the property values that ``#XMQTTPUBPROP`` sets for one publication.
+   The default value is 256.
+   See :ref:`SM_AT_MQTT_XMQTTPUBPROP` for more information.
+
 .. _CONFIG_SM_HTTPC:
 
 CONFIG_SM_HTTPC - HTTP client support in |SM|
