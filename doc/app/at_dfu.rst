@@ -499,7 +499,7 @@ MCUboot firmware update
 
    .. only:: not nrf91m1
 
-      This means that updates for MCUboot images are limited to the number of slots defined in the ``SB_CONFIG_SECURE_BOOT_NUM_VER_COUNTER_SLOTS`` Kconfig option.
+      This means that updates for MCUboot images are limited to the number of slots defined in the :kconfig:option:`SB_CONFIG_SECURE_BOOT_NUM_VER_COUNTER_SLOTS` Kconfig option.
       In |SM|, it is set to ``40`` by default.
 
    .. only:: nrf91m1
