@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Nordic Semiconductor
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+
+manifest:
+  projects:
+    - name: onomondo-softsim
+      url: https://github.com/onomondo/nrf-softsim.git
+      path: modules/lib/onomondo-softsim
+      submodules: true
+      revision: v7.0.1
+      groups:
+        - softsim
