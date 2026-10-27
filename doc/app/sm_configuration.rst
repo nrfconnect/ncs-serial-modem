@@ -146,7 +146,7 @@ CONFIG_SM_CR_TERMINATION - CR termination
    This is the default AT command terminator.
 
    Select this option if you want to connect to the development kit using PuTTY.
-   See `Testing and optimization`_  for instructions.
+   See :ref:`nrf:test_and_optimize` for instructions.
 
 .. _CONFIG_SM_LF_TERMINATION:
 
@@ -385,11 +385,11 @@ Configuration files have a :file:`.conf` or :file:`.overlay` extension for Kconf
 Board-specific configuration files are named :file:`<BOARD>` with a :file:`.conf` or :file:`.overlay` extension and are located in the :file:`boards` directory.
 When the name of the board-specific configuration file matches the board target, the overlay is automatically included by the build system.
 
-See `Build and configuration system`_ for more information on the |NCS| configuration system.
+See :ref:`Build and configuration system <nrf:app_build_system>` for more information on the |NCS| configuration system.
 
 .. important::
 
-  When adding Kconfig fragments and devicetree overlays, make sure to use the :makevar:`EXTRA_CONF_FILE` and :makevar:`EXTRA_DTC_OVERLAY_FILE` `CMake options <cmake_options_>`_, respectively.
+  When adding Kconfig fragments and devicetree overlays, make sure to use the :makevar:`EXTRA_CONF_FILE` and :makevar:`EXTRA_DTC_OVERLAY_FILE` :ref:`CMake options <nrf:cmake_options>`, respectively.
   Otherwise, if :makevar:`CONF_FILE` or :makevar:`DTC_OVERLAY_FILE` is used, all the configuration files that normally get picked up automatically will have to be included explicitly.
 
 The following configuration files are provided:
@@ -412,7 +412,7 @@ The following configuration files are provided:
   Configures the ``uart0`` pins to match the interposer footprint and moves the DTR pin off the UART0 TX pin.
   See :ref:`uart_configuration_interposer` for pin details.
 
-* :file:`carrier.conf` - Configuration file that adds |NCS| `LwM2M carrier`_ support.
+* :file:`carrier.conf` - Configuration file that adds |NCS| :ref:`LwM2M carrier <nrf:liblwm2m_carrier_readme>` support.
   Used in conjunction with :file:`carrier-nrf9151.overlay`.
   See :ref:`sm_carrier_library_support` for more information on how to connect to an operator's device management platform.
 
@@ -422,11 +422,11 @@ The following configuration files are provided:
 
 * :file:`carrier-softbank.conf` and :file:`sysbuild-softbank.conf` - Configuration files that add SoftBank configurations needed by the carrier library.
   Used in conjunction with :file:`carrier.conf` and :file:`carrier-nrf9151.overlay`.
-  For more information, see the `Carrier-specific dependencies`_ section of the `LwM2M carrier`_ documentation.
+  For more information, see the :ref:`Carrier-specific dependencies <nrf:lwm2m_carrier_dependent>` section of the :ref:`LwM2M carrier <nrf:liblwm2m_carrier_readme>` documentation.
 
 * :file:`carrier-lgu.conf` - This configuration file adds LG U+ configurations needed by the carrier library.
   Used in conjunction with :file:`carrier.conf` and :file:`carrier-nrf9151.overlay`.
-  For more information, see the `Carrier-specific dependencies`_ section of the `LwM2M carrier`_ documentation.
+  For more information, see the :ref:`Carrier-specific dependencies <nrf:lwm2m_carrier_dependent>` section of the :ref:`LwM2M carrier <nrf:liblwm2m_carrier_readme>` documentation.
 
 * :file:`cmux.conf` - Configuration file that adds support for the CMUX protocol.
   See :ref:`SM_AT_CMUX` for more information.
@@ -457,7 +457,7 @@ The following configuration files are provided:
 
 * :file:`pgps-nrf9151.overlay` - Devicetree overlay that adds a dedicated flash partition for P-GPS prediction data storage.
   The overlay resizes the MCUboot primary and secondary slots to free up space for the ``pgps_partition``.
-  Required when ``CONFIG_NRF_CLOUD_PGPS`` is enabled.
+  Required when :kconfig:option:`CONFIG_NRF_CLOUD_PGPS` is enabled.
   Must also be passed to the ``mcuboot`` image using :makevar:`mcuboot_EXTRA_DTC_OVERLAY_FILE` so that MCUboot operates with the same partition layout.
   The absolute path to the overlay file must be provided.
   It does not reserve a ``memfault_coredump_partition``, so the Memfault coredump falls back to RAM in this configuration.

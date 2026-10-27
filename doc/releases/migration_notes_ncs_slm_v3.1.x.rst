@@ -48,7 +48,7 @@ This section gives instructions on how to migrate from the |NCS| v3.1.x `SLM <Se
   * Renamed the file names from ``slm_`` to ``sm_`` and ``modem_slm`` to ``sm_at_client``.
   * Functions and other symbols in the code have been renamed accordingly making automatic patching to likely fail.
 
-* Changed the default AT command terminator from ``\r\n`` (``CONFIG_SM_CR_LF_TERMINATION`` and ``CONFIG_SM_AT_CLIENT_CR_LF_TERMINATION``) to ``\r`` (``CONFIG_SM_CR_TERMINATION`` and ``CONFIG_SM_AT_CLIENT_CR_TERMINATION``).
+* Changed the default AT command terminator from ``\r\n`` (:ref:`CONFIG_SM_CR_LF_TERMINATION <CONFIG_SM_CR_LF_TERMINATION>` and ``CONFIG_SM_AT_CLIENT_CR_LF_TERMINATION``) to ``\r`` (:ref:`CONFIG_SM_CR_TERMINATION <CONFIG_SM_CR_TERMINATION>` and ``CONFIG_SM_AT_CLIENT_CR_TERMINATION``).
 
 * Application logging backend changed from RTT to UART — The default application log backend has changed from SEGGER RTT to UART1 (VCOM1 on the nRF9151 DK).
   The UART is suspended at startup and activated at runtime with ``AT#XLOG=1``.
@@ -93,7 +93,7 @@ Custom static partition layout migration
 All flash and SRAM partitions are now defined in devicetree overlays instead of ``pm_static_*.yml`` files.
 
 If you maintained a custom ``pm_static_*.yml`` file, recreate the partition layout as a devicetree overlay, using the files in :file:`app/boards/` and :file:`app/*.overlay` as a reference.
-For a general guide on migrating from Partition Manager to DTS, see the |NCS| `PM to DTS migration <migration_partitions_>`_ page.
+For a general guide on migrating from Partition Manager to DTS, see the |NCS| :ref:`PM to DTS migration <nrf:migration_partitions>` page.
 
 Merged hex generation
 ~~~~~~~~~~~~~~~~~~~~~
