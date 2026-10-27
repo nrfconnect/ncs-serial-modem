@@ -15,7 +15,7 @@ For example, it can be used to exchange AT data and have a :ref:`Point-to-Point 
 
 .. only:: not nrf91m1
 
-   The maximum length of the information field in UIH frames is configurable using the ``CONFIG_MODEM_CMUX_MTU`` Kconfig option, which defaults to 127 bytes.
+   The maximum length of the information field in UIH frames is configurable using the :kconfig:option:`CONFIG_MODEM_CMUX_MTU` Kconfig option, which defaults to 127 bytes.
 
 .. only:: nrf91m1
 
