@@ -14,7 +14,7 @@ This page describes the AT commands used to operate the MQTT client.
    The MQTT client supports MQTT v3.1.1 and, as an experimental feature, MQTT v5.0.
    MQTT v3.1.1 is the default.
    To use MQTT v5.0, set the ``<version>`` parameter of ``#XMQTTCFG`` to ``5``.
-   MQTT v5.0 requires the :ref:`CONFIG_SM_MQTTC_VERSION_5_0` Kconfig option, which is enabled by default.
+   MQTT v5.0 requires the :ref:`CONFIG_SM_MQTTC_VERSION_5_0 <CONFIG_SM_MQTTC_VERSION_5_0>` Kconfig option, which is enabled by default.
    Examples use MQTT v3.1.1 unless stated otherwise.
 
    .. rubric:: Supported MQTT v5.0 features
@@ -51,7 +51,7 @@ This page describes the AT commands used to operate the MQTT client.
      The client does not queue requests, so retry after an acknowledgment arrives.
      The limit for incoming publications is fixed at 65,535.
    * **Topic Alias Maximum.**
-     The client assigns topic aliases to the first topics it publishes to, up to the broker's limit or :ref:`CONFIG_SM_MQTTC_TOPIC_ALIAS_MAX`, whichever is lower.
+     The client assigns topic aliases to the first topics it publishes to, up to the broker's limit or :ref:`CONFIG_SM_MQTTC_TOPIC_ALIAS_MAX <CONFIG_SM_MQTTC_TOPIC_ALIAS_MAX>`, whichever is lower.
      Later publications to those topics omit the topic name.
      The client can publish to any number of topics, and publications to topics without an alias carry the full topic name.
      An alias stays with its topic until the connection ends.
@@ -68,8 +68,8 @@ This page describes the AT commands used to operate the MQTT client.
    With MQTT v5.0, the client does not reuse a packet identifier until its acknowledgment arrives.
 
    By default, the client does not accept topic aliases from the broker, so incoming messages always have full topic names.
-   To enable incoming topic aliases, set the MQTT library option ``CONFIG_MQTT_TOPIC_ALIAS_MAX``.
-   The alias buffer size ``CONFIG_MQTT_TOPIC_ALIAS_STRING_MAX`` then defaults to :ref:`CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN`, so that every incoming topic fits.
+   To enable incoming topic aliases, set the MQTT library option :kconfig:option:`CONFIG_MQTT_TOPIC_ALIAS_MAX`.
+   The alias buffer size :kconfig:option:`CONFIG_MQTT_TOPIC_ALIAS_STRING_MAX` then defaults to :ref:`CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN <CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN>`, so that every incoming topic fits.
 
 .. only:: nrf91m1
 
@@ -1118,7 +1118,7 @@ Test command
 
    .. note::
 
-      This AT command is `Experimental <Software maturity levels_>`_.
+      This AT command is :ref:`experimental <nrf:software_maturity>`.
 
    The ``#XMQTTPUBEMPTY`` command publishes a zero-length payload.
    It supports MQTT v3.1.1 and MQTT v5.0.
@@ -1189,7 +1189,7 @@ Test command
 
    .. note::
 
-      This AT command is `Experimental <Software maturity levels_>`_.
+      This AT command is :ref:`experimental <nrf:software_maturity>`.
 
    The ``#XMQTTPUBPROP`` command sets MQTT v5.0 properties for the next ``#XMQTTPUB`` or ``#XMQTTPUBEMPTY`` command.
    The properties apply only to that command.
@@ -1197,7 +1197,7 @@ Test command
    When ``#XMQTTPUB`` enters data mode, they apply to every publication sent in data mode, and the |SM| clears them when data mode ends.
    Disconnecting also clears them.
    The set command requires an active MQTT v5.0 connection.
-   The command requires :ref:`CONFIG_SM_MQTTC_VERSION_5_0`.
+   The command requires :ref:`CONFIG_SM_MQTTC_VERSION_5_0 <CONFIG_SM_MQTTC_VERSION_5_0>`.
 
    Set command
    -----------
@@ -1262,7 +1262,7 @@ Test command
    Setting Content Type, Response Topic, or Correlation Data again replaces the earlier value.
    An empty string removes the property.
 
-   The ``CONFIG_MQTT_USER_PROPERTIES_MAX`` Kconfig option of the MQTT library limits the number of user properties.
+   The :kconfig:option:`CONFIG_MQTT_USER_PROPERTIES_MAX` Kconfig option of the MQTT library limits the number of user properties.
    The default is ``4``.
    The values set for one publication, including replaced values, must fit in :ref:`CONFIG_SM_MQTTC_PUB_PROP_BUF_SIZE <CONFIG_SM_MQTTC_PUB_PROP_BUF_SIZE>` bytes.
    The topic and the encoded properties must also fit in :ref:`CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN <CONFIG_SM_MQTTC_MESSAGE_BUFFER_LEN>` bytes.
@@ -1313,14 +1313,14 @@ Test command
 
    .. note::
 
-      This AT command is `Experimental <Software maturity levels_>`_.
+      This AT command is :ref:`experimental <nrf:software_maturity>`.
 
    The ``#XMQTTMSGPROP`` command enables reporting of MQTT v5.0 properties of incoming messages.
    When reporting is enabled, the |SM| sends one ``#XMQTTMSGPROP`` notification for each reported property of an incoming message, before its ``#XMQTTMSG`` notification.
    Reporting is disabled by default.
    The setting takes effect immediately, also during a connection, and stays in effect for later connections.
    MQTT v3.1.1 messages have no properties.
-   The command requires :ref:`CONFIG_SM_MQTTC_VERSION_5_0`.
+   The command requires :ref:`CONFIG_SM_MQTTC_VERSION_5_0 <CONFIG_SM_MQTTC_VERSION_5_0>`.
 
    Set command
    -----------
@@ -1409,7 +1409,7 @@ Test command
       The |SM| does not escape string values.
       A string that contains a quotation mark (``"``) or a line break, which MQTT allows, breaks the notification format.
 
-   The ``CONFIG_MQTT_USER_PROPERTIES_MAX`` Kconfig option of the MQTT library limits the number of reported user properties.
+   The :kconfig:option:`CONFIG_MQTT_USER_PROPERTIES_MAX` Kconfig option of the MQTT library limits the number of reported user properties.
    The default is ``4``.
    Further user properties are not reported.
 
@@ -1449,7 +1449,7 @@ Test command
 
    .. note::
 
-      This AT command is `Experimental <Software maturity levels_>`_.
+      This AT command is :ref:`experimental <nrf:software_maturity>`.
 
    The ``#XMQTTWILL`` command sets the Will message of the MQTT client.
    The client sends the Will message to the broker in the connect request of ``#XMQTTCON``.
