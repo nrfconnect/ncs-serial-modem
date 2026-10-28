@@ -882,6 +882,10 @@ def _resolve_own_docset(app, env, node, contnode):
 
 def setup(app):
     app.add_post_transform(RemoveLocalContents)
+    # Lower priority than the intersphinx handler, which defaults to 500, so
+    # that the prefix is stripped before intersphinx looks for an inventory of
+    # the docset being built. There is none, by construction.
+    app.connect("missing-reference", _resolve_own_docset, priority=400)
 
     from kapa import add_kapa_search
 
