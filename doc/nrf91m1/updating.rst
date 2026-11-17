@@ -1144,12 +1144,6 @@ You can use this to test the update to slot ``s0`` with the images in this docum
 
 #. Reset the |SM|.
 
-   .. note::
-      Because the MCUboot version does not increase, the notification after the reset reports the error ``1``, which means that the MCUboot version did not change.
-      For example, the |SM| reports ``#XFOTA: 5,1,1`` or ``#XNRFCLOUDFOTA: 5,1,1``.
-      In this procedure, the update has still succeeded.
-      Verify the result with the ``AT#XBOOTINFO`` command, as in the next step.
-
 #. Verify that MCUboot version 3 runs from slot ``s0``:
 
    .. code-block:: none

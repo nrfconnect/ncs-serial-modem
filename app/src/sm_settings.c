@@ -66,6 +66,12 @@ STATIC int sm_settings_set(const char *name, size_t len, settings_read_cb read_c
 		if (read_cb(cb_arg, &sm_fota_bl_version_before, len) > 0)
 			return 0;
 	}
+	if (IS_ENABLED(CONFIG_SM_FOTA_SESSION) && !strcmp(name, "bl_fota_slot")) {
+		if (len != sizeof(sm_fota_bl_slot_before))
+			return -EINVAL;
+		if (read_cb(cb_arg, &sm_fota_bl_slot_before, len) > 0)
+			return 0;
+	}
 	if (IS_ENABLED(CONFIG_SM_FOTA_SESSION) && !strcmp(name, "fota_type")) {
 		if (len != sizeof(sm_fota_type))
 			return -EINVAL;
@@ -139,8 +145,14 @@ int sm_settings_fota_save(void)
 
 int sm_settings_fota_bl_version_save(void)
 {
-	return settings_save_one("sm/bl_fota_ver", &sm_fota_bl_version_before,
-				 sizeof(sm_fota_bl_version_before));
+	int err = settings_save_one("sm/bl_fota_ver", &sm_fota_bl_version_before,
+				    sizeof(sm_fota_bl_version_before));
+
+	if (err) {
+		return err;
+	}
+	return settings_save_one("sm/bl_fota_slot", &sm_fota_bl_slot_before,
+				 sizeof(sm_fota_bl_slot_before));
 }
 #endif /* CONFIG_SM_FOTA_SESSION */
 

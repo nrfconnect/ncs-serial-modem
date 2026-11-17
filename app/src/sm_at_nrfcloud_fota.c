@@ -237,7 +237,7 @@ static void nrfcloud_fota_check(void)
 		if (rv == 0) {
 			const char *saved_key = nrfcloud_fota_app_key_swap();
 
-			/* Save the MCUboot version, which is used to validate the update. */
+			/* Save the MCUboot version and slot, used to validate the update. */
 			rv = sm_fota_mcuboot_bl_state_record();
 			if (rv == 0) {
 				rv = memfault_zephyr_fota_component_start(type);
