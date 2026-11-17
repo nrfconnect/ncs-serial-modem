@@ -15,6 +15,7 @@ bool sm_init_failed;
 bool sm_bootloader_mode_requested;
 int full_mfw_dfu_segment_type;
 uint32_t sm_fota_bl_version_before;
+int32_t sm_fota_bl_slot_before = -1;
 enum sm_fota_image_type sm_fota_type;
 bool sm_fota_nrfcloud;
 uint8_t sm_modem_init_eio_retry_count;
