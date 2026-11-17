@@ -56,13 +56,16 @@ extern struct modem_pipe *sm_fota_pipe; /* Pipe of the AT#XFOTA command that sta
 /** MCUboot bootloader FOTA: Active slot fw_info version before a bootloader update was started. */
 extern uint32_t sm_fota_bl_version_before;
 
+/** MCUboot bootloader FOTA: Active slot before a bootloader update was started. */
+extern int32_t sm_fota_bl_slot_before;
+
 /** @brief Sets the FOTA state variables to their default values. */
 void sm_fota_init_state(void);
 
 /**
- * @brief Record the running MCUboot version before an MCUboot bootloader update is started.
+ * @brief Record the running MCUboot version and active slot to settings.
  *
- * The version is saved to NVM, so that the update can be validated after the reset that
+ * The version and slot are saved to NVM, so that the update can be validated after the reset that
  * activates it.
  *
  * @retval 0 on success.
@@ -74,7 +77,7 @@ int sm_fota_mcuboot_bl_state_record(void);
 /**
  * @brief After reboot, validate an MCUboot bootloader update by checking that the
  * active image fw_info version (monotonic counter) increased from the value recorded
- * before the update started.
+ * before the update started, or that it is the same version in the other slot.
  */
 void sm_fota_mcuboot_bl_boot_check(void);
 

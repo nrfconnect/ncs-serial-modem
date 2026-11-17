@@ -30,6 +30,7 @@ void sm_fota_init_state(void)
 }
 
 uint32_t sm_fota_bl_version_before;
+int32_t sm_fota_bl_slot_before = -1;
 
 int sm_fota_mcuboot_bl_state_record(void)
 {
@@ -37,9 +38,17 @@ int sm_fota_mcuboot_bl_state_record(void)
 	int err = sm_util_mcuboot_active_version(&sm_fota_bl_version_before);
 
 	if (err) {
-		LOG_ERR("MCUboot BL version read failed: %d", err);
+		LOG_ERR("MCUboot BL %s read failed: %d", "version", err);
 		return err;
 	}
+
+	int slot = sm_util_mcuboot_active_slot();
+
+	if (slot < 0) {
+		LOG_ERR("MCUboot BL %s read failed: %d", "slot", slot);
+		return slot;
+	}
+	sm_fota_bl_slot_before = slot;
 
 	return sm_settings_fota_bl_version_save();
 #else
@@ -56,16 +65,21 @@ void sm_fota_mcuboot_bl_boot_check(void)
 
 	uint32_t current_version = 0;
 	int err = sm_util_mcuboot_active_version(&current_version);
+	int slot = sm_util_mcuboot_active_slot();
+	/* An update to the other slot with the same version is also a success. */
+	bool slot_changed = sm_fota_bl_slot_before >= 0 && slot >= 0 &&
+			    slot != sm_fota_bl_slot_before;
 
 	if (err != 0) {
 		sm_fota_status = FOTA_STATUS_ERROR;
 		sm_fota_info = err;
 		LOG_ERR("MCUboot BL version read failed: %d", err);
-	} else if (current_version <= sm_fota_bl_version_before) {
+	} else if (current_version < sm_fota_bl_version_before ||
+		   (current_version == sm_fota_bl_version_before && !slot_changed)) {
 		sm_fota_status = FOTA_STATUS_ERROR;
 		sm_fota_info = 1;
-		LOG_WRN("MCUboot BL version unchanged was=%u now=%u",
-			sm_fota_bl_version_before, current_version);
+		LOG_WRN("MCUboot BL version %u->%u slot %d->%d", sm_fota_bl_version_before,
+			current_version, sm_fota_bl_slot_before, slot);
 	} else {
 		sm_fota_status = FOTA_STATUS_OK;
 		sm_fota_info = 0;

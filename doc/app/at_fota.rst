@@ -106,6 +106,8 @@ See :ref:`sm_app_update_activation` for more information.
    For the MCUboot bootloader update, NSIB (B0) uses monotonic counter values to prevent rollback.
    When performing an MCUboot FOTA, the host must ensure that the new MCUboot image has a strictly higher monotonic counter value than the currently running MCUboot to avoid update failure.
    See :ref:`sm_mcuboot_update_risks` for the risks of updating MCUboot.
+   The only exception is the same value when updating from slot ``s1`` to slot ``s0``.
+   The update is then successful when the |SM| runs from the other slot after the reset.
 
    .. only:: not nrf91m1
 
@@ -273,9 +275,7 @@ The parameters and their defined values are the following:
 
       MCUboot bootloader update
          * A negative error code - Reading the active MCUboot version after the update failed.
-         * ``1`` - The MCUboot version did not change.
-           This is also reported when you update the same version to slot ``s0`` while slot ``s1`` is active, even though the update has succeeded.
-           Verify the result with the ``AT#XBOOTINFO`` command.
+         * ``1`` - The MCUboot version did not increase, and the |SM| did not switch to the other slot.
 
       .. sm_nrf_cloud_fota_urc_params_end
 
