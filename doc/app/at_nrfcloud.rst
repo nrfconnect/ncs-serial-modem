@@ -384,8 +384,10 @@ The ``#XNRFCLOUDFOTA`` command checks for and downloads an application, MCUboot 
    Requires the :ref:`CONFIG_SM_NRF_CLOUD_FOTA <CONFIG_SM_NRF_CLOUD_FOTA>` Kconfig option.
 
 An application update is staged the same way as ``AT#XFOTA=1``, that is, the host activates it with the ``AT#XRESET`` AT command.
+The host must supervise the activation and reset the device if it does not report ``Ready`` in time, as described in :ref:`sm_app_update_activation`.
 
 An MCUboot bootloader update is staged the same way as ``AT#XFOTA=5``, that is, the host activates it with the ``AT#XRESET`` AT command. |badge_nrf91m1_v2_0_1|
+See :ref:`sm_mcuboot_update_risks` for the risks of an MCUboot second-stage update.
 
 A modem update is staged the same way as ``AT#XFOTA=2``, that is, the host activates it with the ``AT#XMODEMRESET`` AT command. |badge_nrf91m1_v2_0_1|
 
