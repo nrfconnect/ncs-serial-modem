@@ -216,6 +216,7 @@ The ``AT#XSMVER`` command returns the application version and the custom version
 This makes the update visible in the ``AT#XSMVER`` response.
 
 Use this procedure to test your update path before you deploy your own application updates.
+In production, the host must also supervise the activation of an application update, as described in :ref:`sm_app_update_activation`.
 
 Application update with DFU over UART
 =====================================
@@ -703,6 +704,7 @@ An update always writes the new MCUboot to the inactive slot, and the |SM| switc
 For this reason, the |SM| needs an MCUboot image built for the inactive slot, and the image names end with ``_s1`` for the ``s1`` slot.
 
 The number of MCUboot updates is limited by the number of available monotonic counter slots, which is 40.
+Before you deploy MCUboot updates in production, see :ref:`sm_mcuboot_update_risks` for the risks and the recommended testing and rollout.
 
 The following procedures update MCUboot from version 1 to version 2.
 The MCUboot images in this document are provided for testing the MCUboot update.
