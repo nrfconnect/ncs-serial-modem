@@ -790,7 +790,7 @@ static int sockopt_set(struct sm_socket *sock, enum at_sockopt at_option, int at
 	int ret, level, option;
 	void *value = &at_value;
 	net_socklen_t len = sizeof(at_value);
-	struct timeval tmo;
+	struct timeval tmo = {0};
 
 	ret = at_sockopt_to_sockopt(at_option, &level, &option);
 	if (ret) {
