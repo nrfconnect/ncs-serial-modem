@@ -23,9 +23,8 @@ on:
     paths-ignore:
       - "doc/**"
       - "README.md"
-      - ".github/workflows/*.yml"
+      - ".github/**"
       - "!.github/workflows/build.yml"
-      - "!.github/workflows/build-nightly.yml"
 
 
 jobs:
