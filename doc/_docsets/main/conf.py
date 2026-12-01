@@ -16,8 +16,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from conf_common import *  # noqa: F401,F403
-from conf_common import docsets, docset_exclude_patterns, html_theme_options, \
-    docset_latex_documents, docset_html_context, docset_latex_elements
+from conf_common import author, docsets, docset_exclude_patterns, \
+    html_theme_options, docset_latex_documents, docset_html_context, \
+    docset_latex_elements, docset_html_css_files, docset_theme_options, release
 
 DOCSET = Path(__file__).resolve().parent.name
 
@@ -34,5 +35,6 @@ latex_elements = docset_latex_elements(
     DOCSET, author_name=author, release_label=release
 )
 
-html_theme_options["docset"] = DOCSET
+html_theme_options.update(docset_theme_options(DOCSET))
+html_css_files = docset_html_css_files(DOCSET)
 html_context = docset_html_context(DOCSET)
