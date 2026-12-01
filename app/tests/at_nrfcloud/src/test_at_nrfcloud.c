@@ -12,26 +12,10 @@
  * Covers:
  *   - AT#XNRFCLOUD  – connect / disconnect / send / read / test operations
  *   - AT#XNRFCLOUDPOS – parameter validation, success path, and URC output
- *   - %NCELLMEAS parsing (search types 1/2 and GCI 3/4) via the
- *     CONFIG_UNITY-visible wrappers sm_at_nrfcloud_test_parse_ncellmeas()
- *     and sm_at_nrfcloud_test_parse_ncellmeas_gci().
+ *   - %NCELLMEAS parsing (search types 1/2 and GCI 3/4)
  *
  * %NCELLMEAS test data is taken from the nRF Location library test suite
  * (nrf/tests/lib/location/src/location_test.c).
- *
- * CMock naming convention used in this project
- * --------------------------------------------
- * The cmock_handle() macro uses the linker --defsym trick to rename the real
- * symbol   foo()  →  __cmock_foo().
- * CMock then provides a new   foo()  implementation (the mock).
- *
- * As a result the CMock helper macros are prefixed with __cmock_, e.g.:
- *   __cmock_nrf_cloud_coap_connect_ExpectAnyArgsAndReturn(0)
- *   __cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&r)
- *
- * The Init / Verify functions use the cmock_ prefix:
- *   cmock_nrf_cloud_coap_Init()
- *   cmock_nrf_cloud_coap_Verify()
  */
 
 #include <unity.h>
@@ -51,6 +35,8 @@
 /* CMock-generated mocks */
 #include "cmock_nrf_modem_at.h"
 #include "cmock_nrf_cloud_coap.h"
+#include "net/nrf_cloud_coap.h"
+#include "net/nrf_cloud_location.h"
 
 
 static const char *resp;
@@ -121,9 +107,23 @@ static const char ncellmeas_resp_pci1[] =
 	"%NCELLMEAS:0,\"00011B07\",\"26295\",\"00B7\",2300,7,63,31,"
 	"150344527,2300,8,60,29,0,2400,11,55,26,184\r\n";
 
+/* Expected parsing results of ncellmeas_resp_pci1. */
+static struct lte_lc_cell expected_pci1_current_cell = {
+	.id = 0x00011B07, .mcc = 262, .mnc = 95, .tac = 0x00B7,
+};
+static struct lte_lc_ncell expected_pci1_neighbors[] = {
+	{.earfcn = 8, .phys_cell_id = 60, .rsrp = 29, .rsrq = 0, .time_diff = 2400},
+};
+
 static const char ncellmeas_resp_gci1[] =
 	"%NCELLMEAS:0,\"00011B07\",\"26295\",\"00B7\",10512,9034,2300,7,63,31,150344527,1,0,"
 	"\"00011B08\",\"26295\",\"00B7\",65535,0,2300,9,62,30,150345527,0,0\r\n";
+
+/* Expected parsing results of ncellmeas_resp_gci1 (the serving cell row is not included). */
+static struct lte_lc_cell __maybe_unused expected_gci1_cells[] = {
+	{.id = 0x00011B08, .mcc = 262, .mnc = 95, .tac = 0x00B7, .earfcn = 2300,
+	 .phys_cell_id = 9, .rsrp = 62, .rsrq = 30},
+};
 
 static const char ncellmeas_resp_gci5[] =
 	"%NCELLMEAS:0,\"00011B07\",\"26295\",\"00B7\",10512,9034,2300,7,63,31,150344527,1,0,"
@@ -133,10 +133,29 @@ static const char ncellmeas_resp_gci5[] =
 	"\"00076543\",\"26256\",\"00C3\",65535,0,62000,6,71,30,150345527,0,0,"
 	"\"00011B08\",\"26295\",\"00B7\",65535,0,2300,9,62,30,150345527,0,0\r\n";
 
+/* Expected parsing results of ncellmeas_resp_gci5 (the serving cell row is not included). */
+static struct lte_lc_cell expected_gci5_cells[] = {
+	{.id = 0x00011B66, .mcc = 262, .mnc = 87, .tac = 0x00C3, .earfcn = 4300,
+	 .phys_cell_id = 6, .rsrp = 71, .rsrq = 30},
+	{.id = 0x0002ABCD, .mcc = 262, .mnc = 87, .tac = 0x00C3, .earfcn = 4300,
+	 .phys_cell_id = 6, .rsrp = 71, .rsrq = 30},
+	{.id = 0x00103425, .mcc = 262, .mnc = 44, .tac = 0x0056, .earfcn = 6400,
+	 .phys_cell_id = 6, .rsrp = 71, .rsrq = 30},
+	{.id = 0x00076543, .mcc = 262, .mnc = 56, .tac = 0x00C3, .earfcn = 62000,
+	 .phys_cell_id = 6, .rsrp = 71, .rsrq = 30},
+	{.id = 0x00011B08, .mcc = 262, .mnc = 95, .tac = 0x00B7, .earfcn = 2300,
+	 .phys_cell_id = 9, .rsrp = 62, .rsrq = 30},
+};
+
 /* Normal NCELLMEAS without neighbor cells: only serving cell data. */
 static const char ncellmeas_resp_no_neighbors[] =
 	"%NCELLMEAS:0,\"00011B07\",\"26295\",\"00B7\",500,6400,71,61,35,"
 	"135488527\r\n";
+
+/* Expected parsing results of ncellmeas_resp_no_neighbors. */
+static struct lte_lc_cell expected_no_neighbors_current_cell = {
+	.id = 0x00011B07, .mcc = 262, .mnc = 95, .tac = 0x00B7,
+};
 
 /* ---------------------------------------------------------------------------
  * setUp / tearDown
@@ -198,6 +217,107 @@ void helper_xnrfcloud_disconnect_ok(void)
 
 	result = strstr(resp, "#XNRFCLOUD");
 	TEST_ASSERT_EQUAL_STRING("#XNRFCLOUD: 0,0\r\n", result);
+}
+
+/* Request that nrf_cloud_coap_location_get_verify_request_cb() expects
+ * nrf_cloud_coap_location_get() to get. CMock only compares the request struct shallowly
+ * (the cell_info pointer is heap-owned), so the contents are checked in the callback.
+ * Set by the test before triggering the request.
+ */
+static const struct nrf_cloud_coap_location_request *nrf_cloud_coap_location_get_request_expected;
+static int nrf_cloud_coap_location_get_request_call_count;
+/* Return value of the next nrf_cloud_coap_location_get() call. The callback's return value
+ * overrides the one given to ExpectAnyArgsAndReturn(), so it is set here instead. It is
+ * reset to 0 after each call.
+ */
+static int nrf_cloud_coap_location_get_request_ret;
+
+/* CMock callback: asserts the request against nrf_cloud_coap_location_get_request_expected. */
+static int nrf_cloud_coap_location_get_verify_request_cb(
+	struct nrf_cloud_coap_location_request const *const request,
+	struct nrf_cloud_location_result *const result, int cmock_num_calls)
+{
+	const struct nrf_cloud_coap_location_request *exp =
+		nrf_cloud_coap_location_get_request_expected;
+	const struct lte_lc_cells_info *exp_cells;
+	const struct lte_lc_cells_info *cells;
+	int ret = nrf_cloud_coap_location_get_request_ret;
+
+	ARG_UNUSED(result);
+	ARG_UNUSED(cmock_num_calls);
+
+	nrf_cloud_coap_location_get_request_ret = 0;
+	nrf_cloud_coap_location_get_request_call_count++;
+	TEST_ASSERT_NOT_NULL(exp);
+	TEST_ASSERT_NOT_NULL(request);
+
+	TEST_ASSERT_EQUAL_INT(exp->wifi_info == NULL, request->wifi_info == NULL);
+	TEST_ASSERT_EQUAL_INT(exp->config == NULL, request->config == NULL);
+	TEST_ASSERT_EQUAL_INT(exp->cell_info == NULL, request->cell_info == NULL);
+
+	if (exp->wifi_info != NULL) {
+		TEST_ASSERT_EQUAL_UINT16(exp->wifi_info->cnt, request->wifi_info->cnt);
+		for (uint16_t i = 0; i < exp->wifi_info->cnt; i++) {
+			TEST_ASSERT_EQUAL_UINT8(exp->wifi_info->ap_info[i].mac_length,
+						request->wifi_info->ap_info[i].mac_length);
+			TEST_ASSERT_EQUAL_UINT8_ARRAY(exp->wifi_info->ap_info[i].mac,
+						      request->wifi_info->ap_info[i].mac,
+						      exp->wifi_info->ap_info[i].mac_length);
+			TEST_ASSERT_EQUAL_INT8(exp->wifi_info->ap_info[i].rssi,
+					       request->wifi_info->ap_info[i].rssi);
+		}
+	}
+
+	if (exp->cell_info == NULL) {
+		return ret;
+	}
+
+	exp_cells = exp->cell_info;
+	cells = request->cell_info;
+	TEST_ASSERT_NOT_NULL(cells);
+
+	TEST_ASSERT_EQUAL_HEX32(exp_cells->current_cell.id, cells->current_cell.id);
+	TEST_ASSERT_EQUAL_INT(exp_cells->current_cell.mcc, cells->current_cell.mcc);
+	TEST_ASSERT_EQUAL_INT(exp_cells->current_cell.mnc, cells->current_cell.mnc);
+	TEST_ASSERT_EQUAL_HEX32(exp_cells->current_cell.tac, cells->current_cell.tac);
+	TEST_ASSERT_EQUAL_UINT8(exp_cells->ncells_count, cells->ncells_count);
+	TEST_ASSERT_EQUAL_UINT8(exp_cells->gci_cells_count, cells->gci_cells_count);
+
+	if (exp_cells->ncells_count > 0) {
+		TEST_ASSERT_NOT_NULL(exp_cells->neighbor_cells);
+		TEST_ASSERT_NOT_NULL(cells->neighbor_cells);
+	}
+	for (uint8_t i = 0; i < exp_cells->ncells_count; i++) {
+		TEST_ASSERT_EQUAL_UINT32(exp_cells->neighbor_cells[i].earfcn,
+					 cells->neighbor_cells[i].earfcn);
+		TEST_ASSERT_EQUAL_UINT16(exp_cells->neighbor_cells[i].phys_cell_id,
+					 cells->neighbor_cells[i].phys_cell_id);
+		TEST_ASSERT_EQUAL_INT16(exp_cells->neighbor_cells[i].rsrp,
+					cells->neighbor_cells[i].rsrp);
+		TEST_ASSERT_EQUAL_INT16(exp_cells->neighbor_cells[i].rsrq,
+					cells->neighbor_cells[i].rsrq);
+		TEST_ASSERT_EQUAL_INT(exp_cells->neighbor_cells[i].time_diff,
+				      cells->neighbor_cells[i].time_diff);
+	}
+
+	if (exp_cells->gci_cells_count > 0) {
+		TEST_ASSERT_NOT_NULL(exp_cells->gci_cells);
+		TEST_ASSERT_NOT_NULL(cells->gci_cells);
+	}
+	for (uint8_t i = 0; i < exp_cells->gci_cells_count; i++) {
+		TEST_ASSERT_EQUAL_HEX32(exp_cells->gci_cells[i].id, cells->gci_cells[i].id);
+		TEST_ASSERT_EQUAL_INT(exp_cells->gci_cells[i].mcc, cells->gci_cells[i].mcc);
+		TEST_ASSERT_EQUAL_INT(exp_cells->gci_cells[i].mnc, cells->gci_cells[i].mnc);
+		TEST_ASSERT_EQUAL_HEX32(exp_cells->gci_cells[i].tac, cells->gci_cells[i].tac);
+		TEST_ASSERT_EQUAL_UINT32(exp_cells->gci_cells[i].earfcn,
+					 cells->gci_cells[i].earfcn);
+		TEST_ASSERT_EQUAL_UINT16(exp_cells->gci_cells[i].phys_cell_id,
+					 cells->gci_cells[i].phys_cell_id);
+		TEST_ASSERT_EQUAL_INT16(exp_cells->gci_cells[i].rsrp, cells->gci_cells[i].rsrp);
+		TEST_ASSERT_EQUAL_INT16(exp_cells->gci_cells[i].rsrq, cells->gci_cells[i].rsrq);
+	}
+
+	return ret;
 }
 
 /* ---------------------------------------------------------------------------
@@ -653,12 +773,22 @@ void test_xnrfcloudpos_cell_1ncellmeas_ok(void)
 		.lon  = 24.9384,
 		.unc  = 1000,
 	};
+	/* Serving cell of ncellmeas_resp_no_neighbors. */
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_no_neighbors_current_cell,
+		},
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
 	/* Expect exactly one call to location_get; fill *result with loc_result. */
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	send_at_command("AT#XNRFCLOUDPOS=1,0\r\n");
@@ -676,6 +806,7 @@ void test_xnrfcloudpos_cell_1ncellmeas_ok(void)
 	resp = get_captured_response();
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING("#XNRFCLOUDPOS: 0,0,60.169900,24.938400,1000\r\n", result);
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -692,12 +823,26 @@ void test_xnrfcloudpos_cell_3ncellmeas_ok(void)
 		.lon  = -57.987654,
 		.unc  = 1234,
 	};
+	/* Serving cell and neighbor from ncellmeas_resp_pci1, GCI cells from the last phase. */
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_pci1_current_cell,
+			.ncells_count = ARRAY_SIZE(expected_pci1_neighbors),
+			.neighbor_cells = expected_pci1_neighbors,
+			.gci_cells_count = ARRAY_SIZE(expected_gci5_cells),
+			.gci_cells = expected_gci5_cells,
+		},
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
 	/* Expect exactly one call to location_get; fill *result with loc_result. */
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	send_at_command("AT#XNRFCLOUDPOS=15,0\r\n");
@@ -721,6 +866,7 @@ void test_xnrfcloudpos_cell_3ncellmeas_ok(void)
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING_LEN("#XNRFCLOUDPOS: 0,1,12.345678,-57.987654,1234\r\n", result,
 		strlen("#XNRFCLOUDPOS: 0,1,12.345678,-57.987654,1234\r\n"));
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -737,12 +883,31 @@ void test_xnrfcloudpos_cell_2ncellmeas_ok(void)
 		.lon  = -57.987654,
 		.unc  = 1234,
 	};
+	/* Serving cell and neighbor from ncellmeas_resp_pci1, GCI cells from
+	 * ncellmeas_resp_gci5.
+	 */
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_pci1_current_cell,
+			.ncells_count = ARRAY_SIZE(expected_pci1_neighbors),
+			.neighbor_cells = expected_pci1_neighbors,
+			/* The GCI history search (NCELLMEAS=3,5) reads 5 rows: the serving cell
+			 * and the first 4 non-serving cells.
+			 */
+			.gci_cells_count = 4,
+			.gci_cells = expected_gci5_cells,
+		},
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
 	/* Expect exactly one call to location_get; fill *result with loc_result. */
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	send_at_command("AT#XNRFCLOUDPOS=4,0\r\n");
@@ -764,6 +929,71 @@ void test_xnrfcloudpos_cell_2ncellmeas_ok(void)
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING_LEN("#XNRFCLOUDPOS: 0,1,12.345678,-57.987654,1234\r\n", result,
 		strlen("#XNRFCLOUDPOS: 0,1,12.345678,-57.987654,1234\r\n"));
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
+
+	clear_captured_response();
+	helper_xnrfcloud_disconnect_ok();
+}
+
+/*
+ * GCI phases must not count a non-serving row that matches the serving cell.
+ */
+void test_xnrfcloudpos_gci_duplicate_of_serving_filtered(void)
+{
+	/* Non-serving GCI row with the same ECI/PLMN/TAC as ncellmeas_resp_no_neighbors. */
+	static const char ncellmeas_resp_gci_serving_dup[] =
+		"%NCELLMEAS:0,"
+		"\"00011B07\",\"26295\",\"00B7\",65535,0,2300,9,62,30,150345527,0,0\r\n";
+	/* Serving cell of ncellmeas_resp_no_neighbors; the duplicate GCI row must be dropped. */
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_no_neighbors_current_cell,
+			.ncells_count = 0,
+			.gci_cells_count = 0,
+		},
+		.wifi_info = NULL,
+		.config = NULL,
+	};
+	static struct nrf_cloud_location_result expected_location_result = {
+		.type = LOCATION_TYPE_SINGLE_CELL,
+		.lat  = 60.1699,
+		.lon  = 24.9384,
+		.unc  = 1000,
+	};
+
+	helper_xnrfcloud_connect_ok();
+	clear_captured_response();
+
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
+	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
+	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&expected_location_result);
+	send_at_command("AT#XNRFCLOUDPOS=2,0\r\n");
+	k_sleep(K_MSEC(1));
+
+	resp = get_captured_response();
+	TEST_ASSERT_NOT_NULL(strstr(resp, "OK"));
+	TEST_ASSERT_NULL(strstr(resp, "ERROR"));
+
+	/* Phase 1: serving cell only, no neighbors. */
+	k_sleep(K_MSEC(1));
+	at_monitor_dispatch(ncellmeas_resp_no_neighbors);
+	k_sleep(K_MSEC(1));
+	/* Phase 2 and 3: modem echoes serving cell as non-serving GCI only. */
+	at_monitor_dispatch(ncellmeas_resp_gci_serving_dup);
+	k_sleep(K_MSEC(1));
+	at_monitor_dispatch(ncellmeas_resp_gci_serving_dup);
+	k_sleep(K_MSEC(1));
+
+	resp = get_captured_response();
+	result = strstr(resp, "#XNRFCLOUDPOS");
+	TEST_ASSERT_NOT_NULL(result);
+	TEST_ASSERT_EQUAL_STRING("#XNRFCLOUDPOS: 0,0,60.169900,24.938400,1000\r\n", result);
+
+	/* The duplicate of the serving cell must not reach the cloud request. */
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -838,11 +1068,29 @@ void test_xnrfcloudpos_cell_ncellmeas_notif_fail(void)
  */
 void test_xnrfcloudpos_cell_cloud_request_fail(void)
 {
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_pci1_current_cell,
+			.ncells_count = ARRAY_SIZE(expected_pci1_neighbors),
+			.neighbor_cells = expected_pci1_neighbors,
+			/* The GCI history search (NCELLMEAS=3,5) reads 5 rows: the serving cell
+			 * and the first 4 non-serving cells.
+			 */
+			.gci_cells_count = 4,
+			.gci_cells = expected_gci5_cells,
+		},
+	};
+
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
-	/* Expect exactly one call to location_get; fill *result with loc_result. */
+	/* Expect exactly one call to location_get, which fails. */
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
+	nrf_cloud_coap_location_get_request_ret = 40100;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(40100);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 
 	send_at_command("AT#XNRFCLOUDPOS=4,0\r\n");
 	k_sleep(K_MSEC(1));
@@ -863,6 +1111,7 @@ void test_xnrfcloudpos_cell_cloud_request_fail(void)
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING_LEN("#XNRFCLOUDPOS: 40100\r\n", result,
 		strlen("#XNRFCLOUDPOS: 40100\r\n"));
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -879,11 +1128,31 @@ void test_xnrfcloudpos_cell_ncellmeas_notif_fail_wifi_ok(void)
 		.lon  = 24.9384,
 		.unc  = 50,
 	};
+	/* RSSI is omitted in the command. */
+	static struct wifi_scan_result expected_ap_info[] = {
+		{.mac = {0xC0, 0xFF, 0xEE, 0x00, 0x11, 0x22}, .mac_length = 6,
+		 .rssi = NRF_CLOUD_LOCATION_WIFI_OMIT_RSSI},
+		{.mac = {0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE}, .mac_length = 6,
+		 .rssi = NRF_CLOUD_LOCATION_WIFI_OMIT_RSSI},
+	};
+	static struct wifi_scan_info expected_wifi_info = {
+		.ap_info = expected_ap_info,
+		.cnt = ARRAY_SIZE(expected_ap_info),
+	};
+	/* NCELLMEAS fails, so only the Wi-Fi APs are in the request. */
+	static const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = NULL,
+		.wifi_info = &expected_wifi_info,
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	send_at_command("AT#XNRFCLOUDPOS=4,1,\"C0:FF:EE:00:11:22\",\"DE:AD:BE:EF:CA:FE\"\r\n");
@@ -902,6 +1171,7 @@ void test_xnrfcloudpos_cell_ncellmeas_notif_fail_wifi_ok(void)
 	resp = get_captured_response();
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING("#XNRFCLOUDPOS: 0,2,60.169900,24.938400,50\r\n", result);
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -918,11 +1188,30 @@ void test_xnrfcloudpos_wifi_only_ok(void)
 		.lon  = 24.9384,
 		.unc  = 50,
 	};
+	/* RSSI is omitted in the command. */
+	static struct wifi_scan_result expected_ap_info[] = {
+		{.mac = {0xC0, 0xFF, 0xEE, 0x00, 0x11, 0x22}, .mac_length = 6,
+		 .rssi = NRF_CLOUD_LOCATION_WIFI_OMIT_RSSI},
+		{.mac = {0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE}, .mac_length = 6,
+		 .rssi = NRF_CLOUD_LOCATION_WIFI_OMIT_RSSI},
+	};
+	static struct wifi_scan_info expected_wifi_info = {
+		.ap_info = expected_ap_info,
+		.cnt = ARRAY_SIZE(expected_ap_info),
+	};
+	static const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = NULL,
+		.wifi_info = &expected_wifi_info,
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	k_sleep(K_MSEC(1));
@@ -938,6 +1227,7 @@ void test_xnrfcloudpos_wifi_only_ok(void)
 	resp = get_captured_response();
 	result = strstr(resp, "#XNRFCLOUDPOS");
 	TEST_ASSERT_EQUAL_STRING("#XNRFCLOUDPOS: 0,2,60.169900,24.938400,50\r\n", result);
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
@@ -973,11 +1263,36 @@ void test_xnrfcloudpos_cell_and_wifi_ok(void)
 		.lon  = 24.9384,
 		.unc  = 200,
 	};
+	static struct wifi_scan_result expected_ap_info[] = {
+		{.mac = {0xC0, 0xFF, 0xEE, 0x00, 0x11, 0x22}, .mac_length = 6, .rssi = -55},
+		{.mac = {0xDE, 0xAD, 0xBE, 0xEF, 0xCA, 0xFE}, .mac_length = 6, .rssi = -70},
+	};
+	static struct wifi_scan_info expected_wifi_info = {
+		.ap_info = expected_ap_info,
+		.cnt = ARRAY_SIZE(expected_ap_info),
+	};
+	/* Serving cell and neighbor from ncellmeas_resp_pci1, GCI cells from
+	 * ncellmeas_resp_gci5.
+	 */
+	const struct nrf_cloud_coap_location_request expected_location_request = {
+		.cell_info = &(struct lte_lc_cells_info){
+			.current_cell = expected_pci1_current_cell,
+			.ncells_count = ARRAY_SIZE(expected_pci1_neighbors),
+			.neighbor_cells = expected_pci1_neighbors,
+			.gci_cells_count = ARRAY_SIZE(expected_gci5_cells),
+			.gci_cells = expected_gci5_cells,
+		},
+		.wifi_info = &expected_wifi_info,
+	};
 
 	helper_xnrfcloud_connect_ok();
 	clear_captured_response();
 
+	nrf_cloud_coap_location_get_request_expected = &expected_location_request;
+	nrf_cloud_coap_location_get_request_call_count = 0;
 	__cmock_nrf_cloud_coap_location_get_ExpectAnyArgsAndReturn(0);
+	__cmock_nrf_cloud_coap_location_get_AddCallback(
+		nrf_cloud_coap_location_get_verify_request_cb);
 	__cmock_nrf_cloud_coap_location_get_ReturnThruPtr_result(&loc_result);
 
 	send_at_command(
@@ -1003,6 +1318,7 @@ void test_xnrfcloudpos_cell_and_wifi_ok(void)
 				     "Expected #XNRFCLOUDPOS URC in response");
 	/* type=1 (LOCATION_TYPE_MULTI_CELL) */
 	TEST_ASSERT_NOT_NULL(strstr(resp, "1,"));
+	TEST_ASSERT_EQUAL_INT(1, nrf_cloud_coap_location_get_request_call_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
