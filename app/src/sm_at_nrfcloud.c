@@ -613,6 +613,43 @@ void sm_at_nrfcloud_ncellmeas_cleanup(struct lte_lc_cells_info *cell_data)
 	free(cell_data);
 }
 
+static bool ncellmeas_cell_identity_matches(const struct lte_lc_cell *a,
+					    const struct lte_lc_cell *b)
+{
+	return a->id == b->id && a->mcc == b->mcc && a->mnc == b->mnc && a->tac == b->tac;
+}
+
+static bool ncellmeas_gci_duplicate_of_current(const struct lte_lc_cell *parsed,
+					       const struct lte_lc_cells_info *cells)
+{
+	if (cells->current_cell.id == LTE_LC_CELL_EUTRAN_ID_INVALID) {
+		return false;
+	}
+
+	return ncellmeas_cell_identity_matches(parsed, &cells->current_cell);
+}
+
+/* Drop GCI rows that repeat the serving cell (same ECI/PLMN/TAC as phase-1 %NCELLMEAS=1). */
+static void ncellmeas_filter_gci_duplicates(struct lte_lc_cells_info *cells)
+{
+	uint8_t out_count = 0;
+
+	if (cells == NULL || cells->gci_cells == NULL) {
+		return;
+	}
+
+	for (uint8_t i = 0; i < cells->gci_cells_count; i++) {
+		if (ncellmeas_gci_duplicate_of_current(&cells->gci_cells[i], cells)) {
+			LOG_DBG("Remove duplicate");
+			continue;
+		}
+		cells->gci_cells[out_count] = cells->gci_cells[i];
+		out_count++;
+	}
+
+	cells->gci_cells_count = out_count;
+}
+
 /* Finalise a measurement run; must be called from sm_work_q context. */
 static void ncellmeas_complete(void)
 {
@@ -631,6 +668,8 @@ static void ncellmeas_complete(void)
 		nrfcloud_cell_data->neighbor_cells = NULL;
 		nrfcloud_cell_data->ncells_count = 0;
 	}
+
+	ncellmeas_filter_gci_duplicates(nrfcloud_cell_data);
 
 	if (ncellmeas_send_loc_req_flag) {
 		sm_k_work_submit_blocking(&nrfcloud_loc_req_work);
@@ -786,6 +825,7 @@ static void ncellmeas_state_handle_work_fn(struct k_work *work)
 		break;
 
 	case NCELLMEAS_STATE_SECOND_WAIT:
+		ncellmeas_filter_gci_duplicates(nrfcloud_cell_data);
 		if (nrfcloud_cell_data->gci_cells_count + 1 >= ncellmeas_req_cell_count) {
 			ncellmeas_complete();
 			return;
