@@ -10,10 +10,12 @@
  */
 
 #include <unity.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdint.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/reboot.h>
+#include <zephyr/modem/pipe.h>
 
 #include "sm_at_host.h"
 #include "uart_stub.h"
@@ -372,6 +374,152 @@ void test_urc_long_modem_notification(void)
 
 	response = get_captured_response();
 	TEST_ASSERT_EQUAL_STRING(expected, response);
+}
+
+/* A pipe that does nothing, but opens and closes */
+static int test_pipe_open(void *data)
+{
+	modem_pipe_notify_opened(data);
+	return 0;
+}
+
+static int test_pipe_transmit(void *data, const uint8_t *buf, size_t size)
+{
+	return size;
+}
+
+static int test_pipe_receive(void *data, uint8_t *buf, size_t size)
+{
+	return 0;
+}
+
+static int test_pipe_close(void *data)
+{
+	modem_pipe_notify_closed(data);
+	return 0;
+}
+
+static const struct modem_pipe_api test_pipe_api = {
+	.open = test_pipe_open,
+	.transmit = test_pipe_transmit,
+	.receive = test_pipe_receive,
+	.close = test_pipe_close,
+};
+
+static struct modem_pipe test_pipe;
+static K_SEM_DEFINE(workq_release, 0, 1);
+extern struct k_work_q sm_work_q;
+
+static void workq_block_fn(struct k_work *work)
+{
+	k_sem_take(&workq_release, K_SECONDS(10));
+}
+
+static K_WORK_DEFINE(workq_block, workq_block_fn);
+
+/*
+ * Test: a pipe that is opened while sm_work_q is busy gets its AT host, even if URCs are sent
+ * meanwhile. Each URC notifies the AT host. The notifications used to share a queue of ten
+ * messages with the pipe events, and when it was full, the queue was purged, with the pipe
+ * event in it.
+ */
+void test_pipe_event_survives_a_flood_of_notifications(void)
+{
+	struct modem_pipe *urc_pipe = sm_at_host_get_urc_pipe();
+
+	/* Let the AT host be idle, so that the URCs notify it */
+	k_sleep(K_MSEC(500));
+	modem_pipe_init(&test_pipe, &test_pipe, &test_pipe_api);
+	sm_at_host_attach(&test_pipe);
+
+	TEST_ASSERT_TRUE(k_work_submit_to_queue(&sm_work_q, &workq_block) >= 0);
+	k_sleep(K_MSEC(10));
+
+	/* The event of the pipe is queued first, and cannot be handled yet */
+	TEST_ASSERT_EQUAL_INT(0, modem_pipe_open(&test_pipe, K_SECONDS(1)));
+	TEST_ASSERT_NULL(sm_at_host_get_ctx_from(&test_pipe));
+	for (int i = 0; i < 50; i++) {
+		urc_send_to(urc_pipe, "\r\n#XTEST: %d\r\n", i);
+	}
+	k_sem_give(&workq_release);
+
+	for (int i = 0; i < 30 && !sm_at_host_get_ctx_from(&test_pipe); i++) {
+		k_sleep(K_MSEC(100));
+	}
+	TEST_ASSERT_NOT_NULL_MESSAGE(sm_at_host_get_ctx_from(&test_pipe),
+				     "the pipe was not given an AT host");
+
+	/* Remove the AT host again */
+	TEST_ASSERT_EQUAL_INT(0, modem_pipe_close(&test_pipe, K_SECONDS(1)));
+	k_sleep(K_MSEC(500));
+	TEST_ASSERT_NULL(sm_at_host_get_ctx_from(&test_pipe));
+}
+
+/*
+ * Test: the pipe events that are queued among a flood of notifications are not lost, and the
+ * URCs that were notified are sent once sm_work_q runs again. A pipe is opened and another one
+ * is closed while sm_work_q is busy, in the middle of the URCs. Only the opened event can be
+ * observed from outside: the AT host of a closed pipe is gone as soon as the pipe is closed.
+ */
+void test_lifecycle_events_and_urcs_survive_a_flood(void)
+{
+	enum { URC_COUNT = 40, OPEN_AT = 10, CLOSE_AT = 25 };
+	static struct modem_pipe pipes[2];
+	struct modem_pipe *urc_pipe = sm_at_host_get_urc_pipe();
+	char urc[sizeof("#XTEST: 99\r\n")];
+	const char *response;
+	const char *pos;
+
+	/* Let the AT host be idle, so that the URCs notify it. Pipe 0 is open to start with. */
+	k_sleep(K_MSEC(500));
+	for (int i = 0; i < ARRAY_SIZE(pipes); i++) {
+		modem_pipe_init(&pipes[i], &pipes[i], &test_pipe_api);
+		sm_at_host_attach(&pipes[i]);
+	}
+	TEST_ASSERT_EQUAL_INT(0, modem_pipe_open(&pipes[0], K_SECONDS(1)));
+	for (int i = 0; i < 30 && !sm_at_host_get_ctx_from(&pipes[0]); i++) {
+		k_sleep(K_MSEC(100));
+	}
+	TEST_ASSERT_NOT_NULL(sm_at_host_get_ctx_from(&pipes[0]));
+
+	clear_captured_response();
+	TEST_ASSERT_TRUE(k_work_submit_to_queue(&sm_work_q, &workq_block) >= 0);
+	k_sleep(K_MSEC(10));
+
+	for (int i = 0; i < URC_COUNT; i++) {
+		if (i == OPEN_AT) {
+			TEST_ASSERT_EQUAL_INT(0, modem_pipe_open(&pipes[1], K_SECONDS(1)));
+		} else if (i == CLOSE_AT) {
+			TEST_ASSERT_EQUAL_INT(0, modem_pipe_close(&pipes[0], K_SECONDS(1)));
+		}
+		urc_send_to(urc_pipe, "\r\n#XTEST: %d\r\n", i);
+	}
+	/* The opened event cannot be handled yet */
+	TEST_ASSERT_NULL(sm_at_host_get_ctx_from(&pipes[1]));
+	k_sem_give(&workq_release);
+
+	for (int i = 0; i < 30 && !sm_at_host_get_ctx_from(&pipes[1]); i++) {
+		k_sleep(K_MSEC(100));
+	}
+	TEST_ASSERT_NOT_NULL_MESSAGE(sm_at_host_get_ctx_from(&pipes[1]),
+				     "the opened pipe was not given an AT host");
+
+	/* Every URC is sent, in order, and only once */
+	k_sleep(K_MSEC(500));
+	response = get_captured_response();
+	pos = response;
+	for (int i = 0; i < URC_COUNT; i++) {
+		snprintf(urc, sizeof(urc), "#XTEST: %d\r\n", i);
+		pos = strstr(pos, urc);
+		TEST_ASSERT_NOT_NULL_MESSAGE(pos, urc);
+		pos += strlen(urc);
+		TEST_ASSERT_NULL_MESSAGE(strstr(pos, urc), urc);
+	}
+
+	/* Remove the AT host again */
+	TEST_ASSERT_EQUAL_INT(0, modem_pipe_close(&pipes[1], K_SECONDS(1)));
+	k_sleep(K_MSEC(500));
+	TEST_ASSERT_NULL(sm_at_host_get_ctx_from(&pipes[1]));
 }
 
 extern int unity_main(void);
