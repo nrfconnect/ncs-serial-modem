@@ -159,6 +159,8 @@ struct sm_at_host_ctx {
 	/* AT command reception state (for cmd_rx_handler) */
 	bool inside_quotes;
 	atomic_t executing_lock;
+	/* sm_event bits waiting in sm_at_host_msgq. Non-zero while an event message is queued. */
+	atomic_t event_pending;
 	size_t at_cmd_len;
 	size_t echo_len;
 	uint8_t prev_character;
@@ -227,25 +229,36 @@ static bool urc_mode_all_channels(void)
 	return sm_cmux_is_started() && urc_channel == URC_ALL_CHANNELS;
 }
 
-static void send_msg(struct sm_at_host_msg msg)
+static int queue_msg(const struct sm_at_host_msg *msg)
 {
-	int ret;
+	int ret = k_msgq_put(&sm_at_host_msgq, msg, K_NO_WAIT);
 
-	while (k_msgq_put(&sm_at_host_msgq, &msg, K_NO_WAIT) != 0) {
-		LOG_ERR("AT host msgq full, purging");
-		k_msgq_purge(&sm_at_host_msgq);
+	if (ret) {
+		LOG_ERR("AT host msgq full, dropped event: %d", ret);
 	}
+	return ret;
+}
 
-	ret = k_work_submit_to_queue(&sm_work_q, &sm_at_host_work);
+static void submit_work(struct sm_at_host_ctx *ctx)
+{
+	int ret = k_work_submit_to_queue(&sm_work_q, &sm_at_host_work);
+
 	if (ret < 0) {
 		if (ret == -ENODEV) {
 			/* sm_work_q is not yet running */
-			if (msg.ctx) {
-				check_idle_timer(msg.ctx, true);
+			if (ctx) {
+				check_idle_timer(ctx, true);
 				return;
 			}
 		}
 		LOG_ERR("Failed to schedule AT host work: %d", ret);
+	}
+}
+
+static void send_msg(struct sm_at_host_msg msg)
+{
+	if (queue_msg(&msg) == 0) {
+		submit_work(msg.ctx);
 	}
 }
 
@@ -680,10 +693,27 @@ static bool set_sm_mode(struct sm_at_host_ctx *ctx, enum sm_operation_mode mode)
 
 static void sm_at_host_event_notify(struct sm_at_host_ctx *ctx, enum sm_event event)
 {
-	send_msg((struct sm_at_host_msg){
+	struct sm_at_host_msg msg = {
 		.ctx = ctx,
 		.sm_event = event,
-	});
+	};
+
+	if (!ctx) {
+		return;
+	}
+
+	/* Queue at most one event message per context. While one is queued, only
+	 * record the event; the worker merges it into the queued message.
+	 */
+	if (atomic_or(&ctx->event_pending, event) == 0) {
+		if (queue_msg(&msg)) {
+			atomic_clear(&ctx->event_pending);
+			return;
+		}
+	}
+
+	/* Also when coalesced, in case the earlier submission failed */
+	submit_work(ctx);
 }
 
 static bool exit_datamode(struct sm_at_host_ctx *ctx)
@@ -2016,6 +2046,11 @@ static void sm_at_host_work_fn(struct k_work *work)
 
 	while (k_msgq_get(&sm_at_host_msgq, &msg, K_NO_WAIT) == 0) {
 		struct sm_at_host_ctx *ctx = sm_at_ctx_check(msg.ctx) ? msg.ctx : NULL;
+		atomic_val_t events = msg.sm_event;
+
+		if (ctx && events) {
+			events |= atomic_clear(&ctx->event_pending);
+		}
 
 		switch (msg.pipe_event) {
 		case SM_PIPE_EVENT_OPENED:
@@ -2070,18 +2105,13 @@ static void sm_at_host_work_fn(struct k_work *work)
 			break;
 		}
 
-		switch (msg.sm_event) {
-		case SM_EVENT_URC:
-		case SM_EVENT_AT_MODE:
+		if (events & (SM_EVENT_URC | SM_EVENT_AT_MODE)) {
 			/* Don't interrupt AT command execution */
 			if (is_idle(ctx)) {
 				idle_work(ctx);
 			} else  {
 				check_idle_timer(ctx, false);
 			}
-			break;
-		default:
-			break;
 		}
 	}
 }
