@@ -26,7 +26,7 @@ nRF91M1 AT Commands
    app/at_socket
    app/at_trace
    app/at_data_mode
-   nrf91m1/appendix_uart
+   nrf91m1/uart_configuration
    nrf91m1/logging
    nrf91m1/updating
    nrf91m1/cellular_modem
