@@ -144,8 +144,8 @@
 .. _`Serial Modem PPP Linux host`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/main/app/sm_cellular_modem.html#use-case-linux-host
 .. _`Serial Modem PPP Zephyr host`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/main/app/sm_cellular_modem.html#use-case-zephyr-host
 .. _`nRF91M1 AT Commands Reference Guide`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/index_nrf91m1.html
-.. _`nRF91M1 UART configuration`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/appendix_uart.html#nrf91m1-uart-configuration
-.. _`Run the application firmware on the nRF9151 DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/appendix_uart.html#nrf91m1-uart-nrf9151dk
+.. _`nRF91M1 UART configuration`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#nrf91m1-uart-configuration
+.. _`Run the application firmware on the nRF9151 DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#nrf91m1-uart-nrf9151dk
 
 .. _`DevZone`: https://devzone.nordicsemi.com/
 

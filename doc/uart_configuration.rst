@@ -217,7 +217,7 @@ nRF91M1 pre-programmed |SM| application
 
 nRF91M1 is a pre-programmed nRF9151 SiP that runs the |SM| application out of the box.
 
-For the UART configuration of the nRF91M1, see the `nRF91M1 UART configuration`_ appendix in the nRF91M1 AT Commands documentation.
+For the UART configuration of the nRF91M1, see the `nRF91M1 UART configuration`_ in the nRF91M1 AT Commands documentation.
 
 This setup is provided in the :file:`app/nrf91m1.overlay` devicetree overlay file.
 
