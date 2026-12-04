@@ -155,6 +155,7 @@
 
 .. _`MQTT v3.1.1 Connect Return codes`: https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html#_Toc385349256
 .. _`MQTT v5.0 Reason Codes`: https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html#_Toc3901031
+.. _`Onomondo SoftSIM`: https://github.com/onomondo/nrf-softsim
 
 .. _`3GPP TS 27.010`: https://www.etsi.org/deliver/etsi_ts/127000_127099/127010/18.00.00_60/ts_127010v180000p.pdf
 .. _`3GPP TS 27.007`: https://www.etsi.org/deliver/etsi_ts/127000_127099/127007/18.06.00_60/ts_127007v180600p.pdf

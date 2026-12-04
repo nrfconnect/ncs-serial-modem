@@ -361,6 +361,15 @@ config SM_HTTPC_RESPONSE_TIMEOUT_MS
 	  server stalls silently without closing the TCP connection.
 
 endif # SM_HTTPC
+
+config SM_SOFTSIM
+	bool "SoftSIM support"
+	select EXPERIMENTAL
+	depends on SOFTSIM
+	help
+	  Enable the AT#XSOFTSIMPROVISION AT command for provisioning a SoftSIM
+	  profile at runtime.
+
 endmenu # "AT Command services"
 
 menu "LwM2M Carrier support"
