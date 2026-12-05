@@ -70,11 +70,12 @@ tests:
     platform_allow:
       - nrf9151dk/nrf9151/ns
     tags: exclude_integration
-  serial_modem.dtr_enabled_nrf9251:
+  serial_modem.dtr_enabled_with_trace_nrf9251:
     sysbuild: true
     build_only: true
     extra_args:
-      - EXTRA_DTC_OVERLAY_FILE="dtr-enabled-nrf9251.overlay"
+      - EXTRA_CONF_FILE="trace-backend-uart.conf"
+      - EXTRA_DTC_OVERLAY_FILE="dtr-enabled-nrf9251.overlay;trace-backend-nrf9251.overlay"
     platform_allow:
       - nrf9251dk/nrf9251/cpuapp
     tags: exclude_integration
@@ -119,6 +120,24 @@ tests:
       - thingy91x/nrf9151/ns
     integration_platforms:
       - nrf9151dk/nrf9151/ns
+    tags: exclude_integration
+  serial_modem.ppp_cmux_with_modem_trace_nrf9251:
+    sysbuild: true
+    build_only: true
+    extra_args:
+      - EXTRA_CONF_FILE="cmux.conf;ppp.conf;trace-backend-cmux.conf"
+      - EXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    tags: exclude_integration
+  serial_modem.modem_trace_uart_nrf9251:
+    sysbuild: true
+    build_only: true
+    extra_args:
+      - EXTRA_CONF_FILE="trace-backend-uart.conf"
+      - EXTRA_DTC_OVERLAY_FILE="trace-backend-nrf9251.overlay"
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
     tags: exclude_integration
   serial_modem.no_nrfcloud:
     sysbuild: true
