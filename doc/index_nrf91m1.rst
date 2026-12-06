@@ -10,6 +10,7 @@ nRF91M1 AT Commands
    nrf91m1/doc_revision_history
    nrf91m1/intro
    nrf91m1/limitations
+   nrf91m1/firmware_versions
    app/at_syntax
    app/at_generic
    app/at_cmux

@@ -18,7 +18,7 @@ The AT commands are documented in the following guides:
 The nRF91M1 module supports the following modem firmware:
 
 * ``mfw_nrf91x1`` v2.0.4 (pre-programmed on the module)
-* ``mfw_nrf9151-ntn`` v1.0.1 (can be updated using the :ref:`DFU_AT_commands`)
+* ``mfw_nrf9151-ntn`` v1.0.2 (can be updated using the :ref:`DFU_AT_commands`)
 
 You can flash the nRF91M1 application firmware and the modem firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board for development purposes.
 See :ref:`nrf91m1_uart_nrf9151dk` for guidance.
