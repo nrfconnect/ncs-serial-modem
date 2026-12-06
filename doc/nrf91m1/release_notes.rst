@@ -12,6 +12,23 @@ Release notes
 
 For detailed list on changes for a specific nRF91M1 module application firmware release, refer to the following:
 
+Release notes for Serial Modem v2.0.1
+*************************************
+
+The Serial Modem v2.0.1 is based on the nRF Connect SDK v3.4.3 release.
+
+* Added:
+
+  * Memfault FOTA: MCUBOOT ja delta modem
+
+* Updated:
+
+  * MQTT stuff
+
+* Fixed:
+
+  * #XPING PDN handling and other stuff
+
 Release notes for Serial Modem v2.0.0
 *************************************
 
