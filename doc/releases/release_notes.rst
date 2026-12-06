@@ -10,6 +10,7 @@ See the `releases on GitHub <github_release_>`_ for the complete release history
    :maxdepth: 1
    :caption: Contents:
 
+   release_notes-2.0.1
    release_notes-2.0.0
    release_notes-1.0.1
    release_notes-1.0.0
