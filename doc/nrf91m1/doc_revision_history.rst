@@ -14,6 +14,9 @@
       \chapter*{Revision history}
       \addcontentsline{toc}{chapter}{Revision history}
 
+This chapter contains the revision history of the nRF91M1 AT Commands Reference Guide.
+For functional changes, see the :ref:`sm_release_notes_nrf91m1`.
+
 .. table::
    :widths: 15 11 66
    :name: nrf91m1-revision-history-table
@@ -23,7 +26,9 @@
    +==============+==========+================================================================+
    |              | 1.x      | Major update.                                                  |
    |              |          |                                                                |
-   |              |          | - Updated and fixed several things.                            |
+   |              |          | - A number of updates and fixes throughout the document.       |
+   |              |          | - Several new guidelines on topics such as UART configuration, |
+   |              |          |   firmware update procedures, logging, and cellular PPP modem. |
    +--------------+----------+----------------------------------------------------------------+
    | 07-Oct-2026  | 1.0      | First release.                                                 |
    |              |          |                                                                |
