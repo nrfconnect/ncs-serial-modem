@@ -123,21 +123,21 @@ You can also program a whole package to the :doc:`nrf9151dk <zephyr:boards/nordi
      - :file:`mfw_nrf91x1_update_from_2.0.4-FOTA-TEST_to_2.0.4.bin`
      - Delta update image from ``2.0.4-FOTA-TEST`` to ``2.0.4``.
        Use it to test the modem delta update (see :ref:`nrf91m1_update_modem_delta`).
-   * - :file:`mfw_nrf9151-ntn_1.0.1.zip`
+   * - :file:`mfw_nrf9151-ntn_1.0.2.zip`
      - The whole package
-     - Modem firmware ``mfw_nrf9151-ntn`` v1.0.1.
+     - Modem firmware ``mfw_nrf9151-ntn`` v1.0.2.
        Use it to program the modem firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board.
    * -
-     - :file:`mfw_nrf9151-ntn_1.0.1.cbor`
+     - :file:`mfw_nrf9151-ntn_1.0.2.cbor`
      - Full modem firmware image.
        Use it to update the modem firmware to ``mfw_nrf9151-ntn`` with the full modem update (see :ref:`nrf91m1_update_modem_full`).
    * -
-     - :file:`mfw_nrf9151-ntn_update_from_1.0.1_to_1.0.1-FOTA-TEST.bin`
-     - Delta update image from ``1.0.1`` to ``1.0.1-FOTA-TEST``.
+     - :file:`mfw_nrf9151-ntn_update_from_1.0.2_to_1.0.2-FOTA-TEST.bin`
+     - Delta update image from ``1.0.2`` to ``1.0.2-FOTA-TEST``.
        Use it to test the modem delta update after the full modem update to ``mfw_nrf9151-ntn`` (see :ref:`nrf91m1_update_modem_delta`).
    * -
-     - :file:`mfw_nrf9151-ntn_update_from_1.0.1-FOTA-TEST_to_1.0.1.bin`
-     - Delta update image from ``1.0.1-FOTA-TEST`` to ``1.0.1``.
+     - :file:`mfw_nrf9151-ntn_update_from_1.0.2-FOTA-TEST_to_1.0.2.bin`
+     - Delta update image from ``1.0.2-FOTA-TEST`` to ``1.0.2``.
        Use it to test the modem delta update after the full modem update to ``mfw_nrf9151-ntn`` (see :ref:`nrf91m1_update_modem_delta`).
 
 .. _nrf91m1_update_rollback:
@@ -415,7 +415,7 @@ A delta update patches the modem firmware that runs on the |SM| to a newer versi
 The delta image is specific to the version it updates from.
 The delta images are included in the modem firmware packages (see :ref:`nrf91m1_update_images`).
 In this procedure, use the images from :file:`mfw_nrf91x1_2.0.4.zip`.
-If you have updated the modem to ``mfw_nrf9151-ntn`` with the full modem update, use the delta images from :file:`mfw_nrf9151-ntn_1.0.1.zip` instead.
+If you have updated the modem to ``mfw_nrf9151-ntn`` with the full modem update, use the delta images from :file:`mfw_nrf9151-ntn_1.0.2.zip` instead.
 
 The following procedures update the modem firmware from ``nrf91x1_2.0.4`` to ``nrf91x1_2.0.4-FOTA-TEST`` and back.
 The ``AT%SHORTSWVER`` command returns the modem firmware version.
@@ -656,7 +656,7 @@ Modem full update
 A full update replaces the whole modem firmware.
 The full modem update is available only with DFU over UART.
 The |SM| can only be updated forward to a newer modem firmware version (see :ref:`nrf91m1_update_rollback`).
-The full modem firmware image is :file:`mfw_nrf9151-ntn_1.0.1.cbor` in the :file:`mfw_nrf9151-ntn_1.0.1.zip` package (see :ref:`nrf91m1_update_images`).
+The full modem firmware image is :file:`mfw_nrf9151-ntn_1.0.2.cbor` in the :file:`mfw_nrf9151-ntn_1.0.2.zip` package (see :ref:`nrf91m1_update_images`).
 
 .. caution::
    The full modem update can make the modem unusable.
@@ -675,7 +675,7 @@ Modem full update with DFU over UART
       %SHORTSWVER: nrf91x1_2.0.4
       OK
 
-#. Send the :file:`mfw_nrf9151-ntn_1.0.1.cbor` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=2``, ``AT#XDFUWRITE=2``, and ``AT#XDFUAPPLY=2``).
+#. Send the :file:`mfw_nrf9151-ntn_1.0.2.cbor` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=2``, ``AT#XDFUWRITE=2``, and ``AT#XDFUAPPLY=2``).
    The update has a bootloader segment and a firmware segment, and the |SM| reboots into bootloader mode after ``AT#XDFUINIT=2``.
    See :ref:`DFU_AT_commands` for the full command sequence.
    When you test with the DK, you can use the DFU host script instead (see :ref:`nrf91m1_update_dfu_host`).
@@ -691,7 +691,7 @@ Modem full update with DFU over UART
    .. code-block:: none
 
       AT%SHORTSWVER
-      %SHORTSWVER: nrf9151-ntn_1.0.1
+      %SHORTSWVER: nrf9151-ntn_1.0.2
       OK
 
 .. _nrf91m1_update_mcuboot:
