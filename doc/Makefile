@@ -9,19 +9,11 @@
 # environment.
 SPHINXOPTS    ?= -W --keep-going
 PYTHON        ?= python3
-SPHINXBUILD   ?= sphinx-build
-SOURCEDIR     = _build/_src
 BUILDDIR      = _build
 
 BUILDDOCSETS   = $(PYTHON) _scripts/build_docsets.py -b "$(BUILDDIR)" $(SPHINXOPTS) $(O)
 
 .PHONY: help html docsets main nrf91m1 latexpdf clean
-
-mkdir:
-	mkdir -p ${SOURCEDIR}
-
-%: mkdir Makefile
-	@$(SPHINXBUILD) -M $@ "$(SOURCEDIR)" "$(BUILDDIR)" --conf-dir . $(SPHINXOPTS) $(O)
 
 # Put it first so that "make" without argument is like "make help".
 help:
