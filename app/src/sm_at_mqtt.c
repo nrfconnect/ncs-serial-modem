@@ -1725,7 +1725,9 @@ STATIC int handle_at_mqtt_will(enum at_parser_cmd_type cmd_type, struct at_parse
 		if (will == NULL) {
 			rsp_send("\r\n#XMQTTWILL: \"\"\r\n");
 		} else {
-			/* The message comes from an AT string parameter, so it has no NUL. */
+			/* The message comes from an AT string parameter, so it has no NUL.
+			 * Without MQTT 5.0 support, <will_delay> and <msg_expiry> are always 0.
+			 */
 			rsp_send("\r\n#XMQTTWILL: \"%.*s\",%u,%u,%u,%u,%u\r\n%.*s\r\n",
 				 (int)will->topic.topic.size, will->topic.topic.utf8,
 				 will->topic.qos, will->retain, will->delay, will->expiry,
@@ -1734,8 +1736,8 @@ STATIC int handle_at_mqtt_will(enum at_parser_cmd_type cmd_type, struct at_parse
 		return 0;
 
 	case AT_PARSER_CMD_TYPE_TEST:
-		rsp_send("\r\n#XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)"
-			 "[,<will_delay>[,<msg_expiry>]]\r\n");
+		rsp_send("\r\n#XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)" IF_ENABLED(
+			CONFIG_MQTT_VERSION_5_0, ("[,<will_delay>[,<msg_expiry>]]")) "\r\n");
 		return 0;
 
 	default:
@@ -1988,7 +1990,8 @@ static int mqtt_publish_empty_command(enum at_parser_cmd_type cmd_type, struct a
 	size_t topic_len = MQTT_MAX_TOPIC_LEN;
 
 	if (cmd_type == AT_PARSER_CMD_TYPE_TEST) {
-		rsp_send("\r\n#XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)[,<msg_expiry>]\r\n");
+		rsp_send("\r\n#XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)" IF_ENABLED(
+			CONFIG_MQTT_VERSION_5_0, ("[,<msg_expiry>]")) "\r\n");
 		return 0;
 	}
 	if (cmd_type != AT_PARSER_CMD_TYPE_SET || param_count < 2 || param_count > 5) {
