@@ -476,15 +476,13 @@ The ``#XMQTTCON`` command allows you to connect to and disconnect from the MQTT 
 This command can send ``#XMQTTEVT`` with the following ``<evt_type>`` values:
 
 * ``0`` (CONNACK) - When the broker accepts or rejects a connect request (``<op>`` ``1`` or ``2``).
-  ``<result>`` is ``0`` when the broker accepts the connection, and the broker's return or reason code when it rejects it.
+  ``<result>`` is ``0`` when the broker accepts the connection, and a positive code from the broker when it rejects it.
 * ``1`` - After a disconnect request (``<op>`` ``0``), when the broker closes the connection, or when the client disconnects for other reasons.
 * ``9`` - While connected, when the broker responds to a keep alive ping.
 
 See :ref:`SM_AT_MQTT_XMQTTEVT` for the notification syntax and parameter descriptions.
 
-.. only:: not nrf91m1
-
-   The connect request includes the Will set with :ref:`SM_AT_MQTT_XMQTTWILL`.
+The connect request includes the Will set with :ref:`SM_AT_MQTT_XMQTTWILL`.
 
 Set command
 -----------
@@ -975,10 +973,7 @@ The parameters and their defined values are the following:
    String.
    The payload on the topic being published.
    If the payload is empty (for example, ``""``), |SM| enters :ref:`sm_data_mode`.
-
-   .. only:: not nrf91m1
-
-      To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
+   To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
 
 <qos>
    * ``0`` - Lowest Quality of Service (default value).
@@ -1109,56 +1104,81 @@ Test command
       #XMQTTPUB: <topic>,<msg>,(0,1,2),(0,1)[,<data_len>[,<msg_expiry>]]
       OK
 
+.. _SM_AT_MQTT_XMQTTPUBEMPTY:
+
+MQTT empty publish #XMQTTPUBEMPTY
+=================================
+
+|badge_nrf91m1_v2_0_1|
+
+The ``#XMQTTPUBEMPTY`` command publishes a zero-length payload.
+The set command requires an active MQTT connection.
+
+Set command
+-----------
+
+.. only:: nrf91m1
+
+   ::
+
+      AT#XMQTTPUBEMPTY=<topic>[,<qos>[,<retain>]]
+
 .. only:: not nrf91m1
-
-   .. _SM_AT_MQTT_XMQTTPUBEMPTY:
-
-   MQTT empty publish #XMQTTPUBEMPTY
-   =================================
-
-   .. note::
-
-      This AT command is :ref:`experimental <nrf:software_maturity>`.
-
-   The ``#XMQTTPUBEMPTY`` command publishes a zero-length payload.
-   It supports MQTT v3.1.1 and MQTT v5.0.
-   The set command requires an active MQTT connection.
-
-   Set command
-   -----------
 
    ::
 
       AT#XMQTTPUBEMPTY=<topic>[,<qos>[,<retain>[,<msg_expiry>]]]
 
-   <topic>
-      Non-empty string.
-      The topic on which the empty payload is published.
-      It must not contain the wildcard characters ``+`` or ``#``.
+<topic>
+   Non-empty string.
+   The topic on which the empty payload is published.
+   It must not contain the wildcard characters ``+`` or ``#``.
 
-   <qos>
-      Integer.
-      The Quality of Service level, ``0``, ``1``, or ``2``.
-      The default is ``0``.
+<qos>
+   Integer.
+   The Quality of Service level, ``0``, ``1``, or ``2``.
+   The default is ``0``.
 
-   <retain>
-      Integer.
-      Set to ``0`` (default) for a normal publication or ``1`` to delete the broker's retained message for this topic.
-      Connected subscribers can also receive the empty publication.
+<retain>
+   Integer.
+   Set to ``0`` (default) for a normal publication or ``1`` to delete the broker's retained message for this topic.
+   Connected subscribers can also receive the empty publication.
+
+.. only:: not nrf91m1
 
    <msg_expiry>
       Integer.
       The MQTT v5.0 Message Expiry Interval in seconds, as described for :ref:`SM_AT_MQTT_XMQTTPUB`.
       The default is ``0``, which sends no Message Expiry Interval.
 
-   The command applies the same broker capability and packet size checks as ``#XMQTTPUB`` and uses the properties set with :ref:`SM_AT_MQTT_XMQTTPUBPROP`.
-   The command returns ``OK`` when the MQTT library accepts the message for sending, or ``ERROR`` on failure.
-   A QoS 1 publication produces a PUBACK event.
-   A QoS 2 publication produces PUBREC and PUBCOMP events, unless PUBREC reports a failure.
-   For acknowledgment details, see :ref:`SM_AT_MQTT_XMQTTEVT`.
+The command applies the same broker capability and packet size checks as ``#XMQTTPUB`` and uses the properties set with :ref:`SM_AT_MQTT_XMQTTPUBPROP`.
+The command returns ``OK`` when the MQTT library accepts the message for sending, or ``ERROR`` on failure.
+A QoS 1 publication produces a PUBACK event.
 
-   Example
-   ~~~~~~~
+.. only:: nrf91m1
+
+   A QoS 2 publication produces PUBREC and PUBCOMP events.
+
+.. only:: not nrf91m1
+
+   A QoS 2 publication produces PUBREC and PUBCOMP events, unless PUBREC reports a failure.
+
+For acknowledgment details, see :ref:`SM_AT_MQTT_XMQTTEVT`.
+
+Example
+~~~~~~~
+
+.. only:: nrf91m1
+
+   Delete a retained message using QoS 1:
+
+   ::
+
+      AT#XMQTTPUBEMPTY="nrf91/sm/mqtt/topic1",1,1
+      OK
+      #XMQTTEVT: 3,0
+
+.. only:: not nrf91m1
 
    Delete a retained message using QoS 1 with MQTT v5.0:
 
@@ -1168,19 +1188,207 @@ Test command
       OK
       #XMQTTEVT: 3,0,0
 
-   Read command
-   ------------
+Read command
+------------
 
-   The read command is not supported.
+The read command is not supported.
 
-   Test command
-   ------------
+Test command
+------------
+
+.. only:: nrf91m1
+
+   ::
+
+      AT#XMQTTPUBEMPTY=?
+      #XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)
+      OK
+
+.. only:: not nrf91m1
 
    ::
 
       AT#XMQTTPUBEMPTY=?
       #XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)[,<msg_expiry>]
       OK
+
+.. _SM_AT_MQTT_XMQTTWILL:
+
+MQTT Will #XMQTTWILL
+====================
+
+|badge_nrf91m1_v2_0_1|
+
+The ``#XMQTTWILL`` command sets the Will message of the MQTT client.
+The client sends the Will message to the broker in the connect request of ``#XMQTTCON``.
+The broker publishes the Will message if the connection ends without a disconnect request from the client, for example after a network failure or a missed keep-alive.
+
+.. only:: nrf91m1
+
+   It does not publish the Will message after ``AT#XMQTTCON=0``.
+
+.. only:: not nrf91m1
+
+   It does not publish the Will message after ``AT#XMQTTCON=0``, unless ``AT#XMQTTCON=0,1`` requests it with MQTT v5.0.
+
+The Will message applies to all later connections until the command changes or clears it.
+The set command returns ``ERROR`` while connected, because the broker keeps the Will message of the connect request until the connection ends.
+
+Set command
+-----------
+
+Syntax
+~~~~~~
+
+.. only:: nrf91m1
+
+   ::
+
+      AT#XMQTTWILL=<topic>[,<msg>[,<qos>[,<retain>]]]
+
+.. only:: not nrf91m1
+
+   ::
+
+      AT#XMQTTWILL=<topic>[,<msg>[,<qos>[,<retain>[,<will_delay>[,<msg_expiry>]]]]]
+
+<topic>
+   String.
+   The topic on which the broker publishes the Will message, up to 128 bytes.
+   It must not contain the wildcard characters ``+`` or ``#``.
+   An empty string clears the Will message, and the command then takes no other parameters.
+
+<msg>
+   String.
+   The Will message, up to 128 bytes.
+   The default is an empty message.
+
+<qos>
+   Integer.
+   The Quality of Service level of the Will message, ``0``, ``1``, or ``2``.
+   The default is ``0``.
+
+<retain>
+   Integer.
+   The retain flag that the broker uses when it publishes the Will message.
+
+   * ``0`` - Only clients that are subscribed to the topic at that time receive the Will message (default).
+   * ``1`` - The broker also stores the Will message as the retained message of the topic, and sends it to clients that subscribe later.
+     For example, a retained ``offline`` status stays visible to new subscribers until the device publishes a new status.
+
+   The Will message is sent in every connect request regardless of this value.
+
+.. only:: not nrf91m1
+
+   <will_delay>
+      Integer.
+      The MQTT v5.0 Will Delay Interval in seconds, from ``0`` to ``2147483647``.
+      The broker publishes the Will message when the interval ends or when the session ends, whichever comes first.
+      If the client reconnects before that, the broker does not publish it.
+      The default is ``0``, which publishes the Will message without delay.
+
+   <msg_expiry>
+      Integer.
+      The MQTT v5.0 Message Expiry Interval of the Will message in seconds, from ``0`` to ``2147483647``.
+      The default is ``0``, which means that the Will message does not expire.
+
+   Nonzero values of ``<will_delay>`` and ``<msg_expiry>`` require MQTT v5.0, which you select with the ``<version>`` parameter of ``#XMQTTCFG``.
+
+The broker can refuse the connection if it does not support the QoS level or the retain flag of the Will message.
+
+Example
+~~~~~~~
+
+::
+
+   AT#XMQTTWILL="nrf91/sm/status","offline",1,1
+   OK
+   AT#XMQTTCON=1,"","","mqtt.server.com",1883
+   OK
+   #XMQTTEVT: 0,0
+
+Clear the Will after disconnecting.
+The next connect request has no Will message:
+
+::
+
+   AT#XMQTTCON=0
+   OK
+   #XMQTTEVT: 1,0
+   AT#XMQTTWILL=""
+   OK
+
+Clearing the Will does not remove a retained Will message that the broker has already published.
+To remove it, publish an empty retained message to the topic with :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
+
+Read command
+------------
+
+The read command shows the Will.
+
+.. only:: nrf91m1
+
+   ::
+
+      AT#XMQTTWILL?
+      #XMQTTWILL: <topic>,<qos>,<retain>,0,0,<msg_length>
+      <msg>
+      OK
+
+.. only:: not nrf91m1
+
+   ::
+
+      AT#XMQTTWILL?
+      #XMQTTWILL: <topic>,<qos>,<retain>,<will_delay>,<msg_expiry>,<msg_length>
+      <msg>
+      OK
+
+Without a Will, the response is ``#XMQTTWILL: ""`` without a message line.
+The other parameters are as described for the set command.
+
+.. only:: not nrf91m1
+
+   Without MQTT v5.0 support (:ref:`CONFIG_SM_MQTTC_VERSION_5_0 <CONFIG_SM_MQTTC_VERSION_5_0>` disabled), ``<will_delay>`` and ``<msg_expiry>`` are always ``0``.
+
+<msg_length>
+   Integer.
+   The length of the Will message in bytes.
+
+<msg>
+   The Will message on the line after the parameters, ``<msg_length>`` bytes.
+   An empty message gives an empty line.
+
+Example
+~~~~~~~
+
+::
+
+   AT#XMQTTWILL?
+   #XMQTTWILL: "nrf91/sm/status",1,1,0,0,7
+   offline
+   OK
+
+Test command
+------------
+
+.. only:: nrf91m1
+
+   ::
+
+      AT#XMQTTWILL=?
+      #XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)
+      OK
+
+.. only:: not nrf91m1
+
+   ::
+
+      AT#XMQTTWILL=?
+      #XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)[,<will_delay>[,<msg_expiry>]]
+      OK
+
+.. only:: not nrf91m1
 
    .. _SM_AT_MQTT_XMQTTPUBPROP:
 
@@ -1441,139 +1649,3 @@ Test command
       nrf91/sm/req
       {"get":"temp"}
       #XMQTTEVT: 2,0
-
-   .. _SM_AT_MQTT_XMQTTWILL:
-
-   MQTT Will #XMQTTWILL
-   ====================
-
-   .. note::
-
-      This AT command is :ref:`experimental <nrf:software_maturity>`.
-
-   The ``#XMQTTWILL`` command sets the Will message of the MQTT client.
-   The client sends the Will message to the broker in the connect request of ``#XMQTTCON``.
-   The broker publishes the Will message if the connection ends without a disconnect request from the client, for example after a network failure or a missed keep-alive.
-   It does not publish the Will message after ``AT#XMQTTCON=0``, unless ``AT#XMQTTCON=0,1`` requests it with MQTT v5.0.
-
-   The Will message applies to all later connections until the command changes or clears it.
-   The set command returns ``ERROR`` while connected, because the broker keeps the Will message of the connect request until the connection ends.
-   The command supports MQTT v3.1.1 and MQTT v5.0.
-
-   Set command
-   -----------
-
-   Syntax
-   ~~~~~~
-
-   ::
-
-      AT#XMQTTWILL=<topic>[,<msg>[,<qos>[,<retain>[,<will_delay>[,<msg_expiry>]]]]]
-
-   <topic>
-      String.
-      The topic on which the broker publishes the Will message, up to 128 bytes.
-      It must not contain the wildcard characters ``+`` or ``#``.
-      An empty string clears the Will message, and the command then takes no other parameters.
-
-   <msg>
-      String.
-      The Will message, up to 128 bytes.
-      The default is an empty message.
-
-   <qos>
-      Integer.
-      The Quality of Service level of the Will message, ``0``, ``1``, or ``2``.
-      The default is ``0``.
-
-   <retain>
-      Integer.
-      The retain flag that the broker uses when it publishes the Will message.
-
-      * ``0`` - Only clients that are subscribed to the topic at that time receive the Will message (default).
-      * ``1`` - The broker also stores the Will message as the retained message of the topic, and sends it to clients that subscribe later.
-        For example, a retained ``offline`` status stays visible to new subscribers until the device publishes a new status.
-
-      The Will message is sent in every connect request regardless of this value.
-
-   <will_delay>
-      Integer.
-      The MQTT v5.0 Will Delay Interval in seconds, from ``0`` to ``2147483647``.
-      The broker publishes the Will message when the interval ends or when the session ends, whichever comes first.
-      If the client reconnects before that, the broker does not publish it.
-      The default is ``0``, which publishes the Will message without delay.
-
-   <msg_expiry>
-      Integer.
-      The MQTT v5.0 Message Expiry Interval of the Will message in seconds, from ``0`` to ``2147483647``.
-      The default is ``0``, which means that the Will message does not expire.
-
-   Nonzero values of ``<will_delay>`` and ``<msg_expiry>`` require MQTT v5.0, which you select with the ``<version>`` parameter of ``#XMQTTCFG``.
-   The broker can refuse the connection if it does not support the QoS level or the retain flag of the Will message.
-
-   Example
-   ~~~~~~~
-
-   ::
-
-      AT#XMQTTWILL="nrf91/sm/status","offline",1,1
-      OK
-      AT#XMQTTCON=1,"","","mqtt.server.com",1883
-      OK
-      #XMQTTEVT: 0,0
-
-   Clear the Will after disconnecting.
-   The next connect request has no Will message:
-
-   ::
-
-      AT#XMQTTCON=0
-      OK
-      #XMQTTEVT: 1,0
-      AT#XMQTTWILL=""
-      OK
-
-   Clearing the Will does not remove a retained Will message that the broker has already published.
-   To remove it, publish an empty retained message to the topic with :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
-
-   Read command
-   ------------
-
-   The read command shows the Will.
-
-   ::
-
-      AT#XMQTTWILL?
-      #XMQTTWILL: <topic>,<qos>,<retain>,<will_delay>,<msg_expiry>,<msg_length>
-      <msg>
-      OK
-
-   Without a Will, the response is ``#XMQTTWILL: ""`` without a message line.
-   The other parameters are as described for the set command.
-
-   <msg_length>
-      Integer.
-      The length of the Will message in bytes.
-
-   <msg>
-      The Will message on the line after the parameters, ``<msg_length>`` bytes.
-      An empty message gives an empty line.
-
-   Example
-   ~~~~~~~
-
-   ::
-
-      AT#XMQTTWILL?
-      #XMQTTWILL: "nrf91/sm/status",1,1,0,0,7
-      offline
-      OK
-
-   Test command
-   ------------
-
-   ::
-
-      AT#XMQTTWILL=?
-      #XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)[,<will_delay>[,<msg_expiry>]]
-      OK

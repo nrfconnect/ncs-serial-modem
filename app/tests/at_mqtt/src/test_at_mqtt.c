@@ -1117,7 +1117,8 @@ void test_mqtt_publish_empty_invalid_parameters(void)
 	clear_captured_response();
 	send_at_command("AT#XMQTTPUBEMPTY=?\r\n");
 	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(),
-				    "#XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)[,<msg_expiry>]\r\n"));
+				    "#XMQTTPUBEMPTY: <topic>,(0,1,2),(0,1)" IF_ENABLED(
+					    CONFIG_MQTT_VERSION_5_0, ("[,<msg_expiry>]")) "\r\n"));
 	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(), "OK"));
 }
 
@@ -3601,9 +3602,10 @@ void test_mqtt_will_invalid(void)
 
 	clear_captured_response();
 	send_at_command("AT#XMQTTWILL=?\r\n");
-	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(),
-				    "#XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)"
-				    "[,<will_delay>[,<msg_expiry>]]\r\n"));
+	TEST_ASSERT_NOT_NULL(
+		strstr(get_captured_response(),
+		       "#XMQTTWILL: <topic>,<msg>,(0,1,2),(0,1)" IF_ENABLED(CONFIG_MQTT_VERSION_5_0,
+					       ("[,<will_delay>[,<msg_expiry>]]")) "\r\n"));
 }
 
 static bool disconnect_param_given;
