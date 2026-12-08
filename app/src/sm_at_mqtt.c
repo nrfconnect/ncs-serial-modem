@@ -2134,8 +2134,8 @@ static int mqtt_publish_command(enum at_parser_cmd_type cmd_type, struct at_pars
 		break;
 
 	case AT_PARSER_CMD_TYPE_TEST:
-		rsp_send("\r\n#XMQTTPUB: <topic>,<msg>,(0,1,2),(0,1)"
-			 "[,<data_len>[,<msg_expiry>]]\r\n");
+		rsp_send("\r\n#XMQTTPUB: <topic>,<msg>,(0,1,2),(0,1)[,<data_len>" IF_ENABLED(
+			CONFIG_MQTT_VERSION_5_0, ("[,<msg_expiry>]")) "]\r\n");
 		err = 0;
 		break;
 
