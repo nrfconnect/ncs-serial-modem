@@ -1495,22 +1495,21 @@ STATIC int handle_at_mqtt_config(enum at_parser_cmd_type cmd_type, struct at_par
 									    : session_expiry);
 		break;
 
-	case AT_PARSER_CMD_TYPE_READ: {
-		uint32_t expiry = 0;
-
+	case AT_PARSER_CMD_TYPE_READ:
 #if defined(CONFIG_MQTT_VERSION_5_0)
-		expiry = client.prop.session_expiry_interval;
-#endif
 		rsp_send("\r\n#XMQTTCFG: \"%s\",%d,%d,%d,%d\r\n", mqtt_clientid,
 			 mqtt_configured_keepalive, client.clean_session, client.protocol_version,
-			 mqtt_session_expiry_at(expiry));
+			 mqtt_session_expiry_at(client.prop.session_expiry_interval));
+#else
+		rsp_send("\r\n#XMQTTCFG: \"%s\",%d,%d\r\n", mqtt_clientid,
+			 mqtt_configured_keepalive, client.clean_session);
+#endif
 		err = 0;
 		break;
-	}
 
 	case AT_PARSER_CMD_TYPE_TEST:
-		rsp_send("\r\n#XMQTTCFG: <client_id>,<keep_alive>,<clean_session>,<version>,"
-			 "<session_expiry>\r\n");
+		rsp_send("\r\n#XMQTTCFG: <client_id>,<keep_alive>,<clean_session>" IF_ENABLED(
+			CONFIG_MQTT_VERSION_5_0, (",<version>,<session_expiry>")) "\r\n");
 		err = 0;
 		break;
 
