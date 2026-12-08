@@ -3946,14 +3946,16 @@ void test_mqtt_test_commands_disconnected(void)
 		{"AT#XMQTTCON=?\r\n", "#XMQTTCON: (0,1,2)"},
 		{"AT#XMQTTSUB=?\r\n", "#XMQTTSUB: <topic>,(0,1,2)\r\n"},
 		{"AT#XMQTTUNSUB=?\r\n", "#XMQTTUNSUB: <topic>\r\n"},
-		{"AT#XMQTTPUB=?\r\n", "#XMQTTPUB: <topic>,<msg>,(0,1,2),(0,1)"},
-		{"AT#XMQTTPUBEMPTY=?\r\n", "#XMQTTPUBEMPTY: <topic>"},
-		{"AT#XMQTTWILL=?\r\n", "#XMQTTWILL: <topic>"},
+		{"AT#XMQTTPUB=?\r\n",
+		 "#XMQTTPUB: <topic>,<msg>,(0,1,2),(0,1)[,<data_len>" IF_ENABLED(
+			 CONFIG_MQTT_VERSION_5_0, ("[,<msg_expiry>]")) "]\r\n"},
+		 {"AT#XMQTTPUBEMPTY=?\r\n", "#XMQTTPUBEMPTY: <topic>"},
+		 {"AT#XMQTTWILL=?\r\n", "#XMQTTWILL: <topic>"},
 #if defined(CONFIG_MQTT_VERSION_5_0)
-		{"AT#XMQTTPUBPROP=?\r\n", "#XMQTTPUBPROP: (0,1,3,8,9,38)\r\n"},
-		{"AT#XMQTTMSGPROP=?\r\n", "#XMQTTMSGPROP: (0,1)\r\n"},
+		 {"AT#XMQTTPUBPROP=?\r\n", "#XMQTTPUBPROP: (0,1,3,8,9,38)\r\n"},
+		 {"AT#XMQTTMSGPROP=?\r\n", "#XMQTTMSGPROP: (0,1)\r\n"},
 #endif
-	};
+		};
 
 	assert_mqtt_disconnected();
 	for (size_t i = 0; i < ARRAY_SIZE(commands); i++) {

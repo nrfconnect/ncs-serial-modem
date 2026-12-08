@@ -835,13 +835,7 @@ The read command is not supported.
 Test command
 ------------
 
-.. only:: nrf91m1
-
-   The test command requires an active MQTT connection.
-
-.. only:: not nrf91m1
-
-   The test command tests the existence of the command and provides information about the type of its subparameters.
+The test command tests the existence of the command and provides information about the type of its subparameters.
 
 ::
 
@@ -898,13 +892,7 @@ The read command is not supported.
 Test command
 ------------
 
-.. only:: nrf91m1
-
-   The test command requires an active MQTT connection.
-
-.. only:: not nrf91m1
-
-   The test command tests the existence of the command and provides information about the type of its subparameters.
+The test command tests the existence of the command and provides information about the type of its subparameters.
 
 ::
 
@@ -1080,13 +1068,7 @@ The read command is not supported.
 Test command
 ------------
 
-.. only:: nrf91m1
-
-   The test command requires an active MQTT connection.
-
-.. only:: not nrf91m1
-
-   The test command tests the existence of the command and provides information about the type of its subparameters.
+The test command tests the existence of the command and provides information about the type of its subparameters.
 
 .. only:: nrf91m1
 
