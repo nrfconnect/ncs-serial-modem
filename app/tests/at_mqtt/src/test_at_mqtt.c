@@ -2079,13 +2079,16 @@ void test_mqtt_config_version(void)
 	clear_captured_response();
 	send_at_command("AT#XMQTTCFG?\r\n");
 	resp = get_captured_response();
-	TEST_ASSERT_NOT_NULL(strstr(resp, "#XMQTTCFG: \"test_client\",30,0,4,0\r\n"));
+	TEST_ASSERT_NOT_NULL(strstr(resp, "#XMQTTCFG: \"test_client\",30,0" IF_ENABLED(
+						  CONFIG_MQTT_VERSION_5_0, (",4,0")) "\r\n"));
 
 	clear_captured_response();
 	send_at_command("AT#XMQTTCFG=?\r\n");
 	resp = get_captured_response();
-	TEST_ASSERT_NOT_NULL(strstr(resp, "#XMQTTCFG: <client_id>,<keep_alive>,<clean_session>,"
-					  "<version>,<session_expiry>"));
+	const char *syntax = "#XMQTTCFG: <client_id>,<keep_alive>,<clean_session>" IF_ENABLED(
+		CONFIG_MQTT_VERSION_5_0, (",<version>,<session_expiry>")) "\r\n";
+
+	TEST_ASSERT_NOT_NULL(strstr(resp, syntax));
 }
 
 static void assert_client_id(const char *expected)

@@ -145,6 +145,7 @@ The parameters and their defined values are the following:
       * *Positive value* - For CONNACK, the MQTT v3.1.1 return code of a rejected connection.
         See `MQTT v3.1.1 Connect Return codes`_.
       * ``-1`` - A local error, for example a network error or a failure to send the next QoS 2 acknowledgment for PUBREC and PUBREL.
+        The |SM| log shows the error code.
 
    .. only:: not nrf91m1
 
@@ -570,25 +571,13 @@ Examples
 When the MQTT broker closes the connection, the client is already disconnected.
 Connect again without ``AT#XMQTTCON=0``:
 
-.. only:: nrf91m1
+::
 
-   ::
+   #XMQTTEVT: 1,-1
 
-      #XMQTTEVT: 1,-128
-
-      AT#XMQTTCON=1,"","","mqtt.server.com",1883
-      OK
-      #XMQTTEVT: 0,0
-
-.. only:: not nrf91m1
-
-   ::
-
-      #XMQTTEVT: 1,-1
-
-      AT#XMQTTCON=1,"","","mqtt.server.com",1883
-      OK
-      #XMQTTEVT: 0,0
+   AT#XMQTTCON=1,"","","mqtt.server.com",1883
+   OK
+   #XMQTTEVT: 0,0
 
 Read command
 ------------
@@ -946,16 +935,9 @@ Syntax
 The parameters and their defined values are the following:
 
 <topic>
-   .. only:: nrf91m1
-
-      String.
-      The topic on which data is published.
-
-   .. only:: not nrf91m1
-
-      Non-empty string.
-      The topic on which data is published.
-      It must not contain the wildcard characters ``+`` or ``#``.
+   Non-empty string.
+   The topic on which data is published.
+   It must not contain the wildcard characters ``+`` or ``#``.
 
 <msg>
    String.
@@ -997,12 +979,9 @@ The parameters and their defined values are the following:
    Specifying a non-zero ``<data_len>`` together with a non-empty ``<msg>`` results in an error.
    If the host pauses for longer than the data mode time limit, the |SM| publishes the bytes received so far as a separate message.
    See :ref:`sm_data_mode` for the time limit.
-
-   .. only:: not nrf91m1
-
-      With the value ``0``, data mode ends with the termination command.
-      If no payload precedes the termination command, nothing is published.
-      To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
+   With the value ``0``, data mode ends with the termination command.
+   If no payload precedes the termination command, nothing is published.
+   To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
 
 .. only:: not nrf91m1
 
