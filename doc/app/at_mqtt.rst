@@ -144,7 +144,7 @@ The parameters and their defined values are the following:
       * ``0`` - Success.
       * *Positive value* - For CONNACK, the MQTT v3.1.1 return code of a rejected connection.
         See `MQTT v3.1.1 Connect Return codes`_.
-      * ``-1`` - A local error, for example a network error or a failure to send the next QoS 2 acknowledgment for PUBREC and PUBREL.
+      * ``-1`` |badge_nrf91m1_v2_0_1| - A local error, for example a network error or a failure to send the next QoS 2 acknowledgment for PUBREC and PUBREL.
         The |SM| log shows the error code.
 
    .. only:: not nrf91m1
@@ -483,7 +483,7 @@ This command can send ``#XMQTTEVT`` with the following ``<evt_type>`` values:
 
 See :ref:`SM_AT_MQTT_XMQTTEVT` for the notification syntax and parameter descriptions.
 
-The connect request includes the Will set with :ref:`SM_AT_MQTT_XMQTTWILL`.
+|badge_nrf91m1_v2_0_1| The connect request includes the Will set with :ref:`SM_AT_MQTT_XMQTTWILL`.
 
 Set command
 -----------
@@ -826,6 +826,8 @@ Test command
 
 The test command tests the existence of the command and provides information about the type of its subparameters.
 
+|badge_nrf91m1_v2_0_1| The test command does not require an active MQTT connection.
+
 ::
 
    AT#XMQTTSUB=?
@@ -883,6 +885,8 @@ Test command
 
 The test command tests the existence of the command and provides information about the type of its subparameters.
 
+|badge_nrf91m1_v2_0_1| The test command does not require an active MQTT connection.
+
 ::
 
    AT#XMQTTUNSUB=?
@@ -935,15 +939,16 @@ Syntax
 The parameters and their defined values are the following:
 
 <topic>
-   Non-empty string.
+   String.
    The topic on which data is published.
-   It must not contain the wildcard characters ``+`` or ``#``.
+   The topic must not be empty or contain the wildcard characters ``+`` or ``#``.
 
 <msg>
    String.
    The payload on the topic being published.
    If the payload is empty (for example, ``""``), |SM| enters :ref:`sm_data_mode`.
-   To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
+
+   |badge_nrf91m1_v2_0_1| To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
 
 <qos>
    * ``0`` - Lowest Quality of Service (default value).
@@ -981,7 +986,8 @@ The parameters and their defined values are the following:
    See :ref:`sm_data_mode` for the time limit.
    With the value ``0``, data mode ends with the termination command.
    If no payload precedes the termination command, nothing is published.
-   To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
+
+   |badge_nrf91m1_v2_0_1| To publish a zero-length payload, use :ref:`SM_AT_MQTT_XMQTTPUBEMPTY`.
 
 .. only:: not nrf91m1
 
@@ -1048,6 +1054,8 @@ Test command
 ------------
 
 The test command tests the existence of the command and provides information about the type of its subparameters.
+
+|badge_nrf91m1_v2_0_1| The test command does not require an active MQTT connection.
 
 .. only:: nrf91m1
 
