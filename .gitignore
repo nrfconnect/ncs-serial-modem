@@ -9,7 +9,7 @@
 build
 build-*
 build_*
-_build_*
+_build*
 # Not build output despite the name.
 !doc/_scripts/build_docsets.py
 !.github/workflows/build*.yml
