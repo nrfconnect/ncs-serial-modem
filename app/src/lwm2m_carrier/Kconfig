@@ -28,7 +28,6 @@ config SM_CARRIER_AUTO_STARTUP
 
 config SM_CARRIER_AUTO_CONTROL
 	bool "Automatic handling of LwM2M requests"
-	depends on SM_AUTO_CONNECT
 	default y
 	help
 	  Enable automatic power off, reboot, link up or link down when requested by the LwM2M
