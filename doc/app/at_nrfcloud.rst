@@ -80,6 +80,9 @@ The parameters and their defined values are the following:
 
 <op>
    * ``0`` - Disconnect from the nRF Cloud service.
+
+     |badge_nrf91m1_v2_0_1| This also closes a connection opened by another command.
+
    * ``1`` - Connect to the nRF Cloud service.
    * ``2`` - Send a message in the JSON format to the nRF Cloud service.
 
@@ -92,6 +95,8 @@ The parameters and their defined values are the following:
      This is the default behavior if the parameter is omitted.
    * ``1`` - The device location is sent to nRF Cloud.
 
+   |badge_nrf91m1_v2_0_1| ``AT#XNRFCLOUD=0`` resets the value to ``0``.
+
    .. note::
       The location is sent to the nRF Cloud whenever a fix is produced by the GNSS module.
       You must use the :ref:`#XGNSS <SM_AT_GNSS>` AT command to start GNSS either in single-fix or periodic navigation mode.
@@ -103,6 +108,12 @@ Unsolicited notification
 ::
 
    #XNRFCLOUD: <ready>,<send_location>
+
+The notification is sent as a result of the ``AT#XNRFCLOUD`` command.
+
+|badge_nrf91m1_v2_0_1| It is also sent when :ref:`#XNRFCLOUDFOTA <SM_AT_NRFCLOUDFOTA>` opens the connection.
+
+Losing the connection does not send a notification.
 
 The parameters and their defined values are the following:
 
@@ -148,7 +159,7 @@ Example
 
   OK
 
-  #XNRFCLOUD: 0,1
+  #XNRFCLOUD: 0,0
 
 Read command
 ------------
@@ -175,11 +186,11 @@ The parameters and their defined values are the following:
    Integer.
    Indicates whether the connection to nRF Cloud is established or not.
 
+   |badge_nrf91m1_v2_0_1| The value reflects the connection regardless of which command opened it.
+
    .. note::
-      This value reflects only the connection requested with ``AT#XNRFCLOUD=1``.
-      The nRF Cloud CoAP connection can also be opened by other features, such as :ref:`#XNRFCLOUDFOTA <SM_AT_NRFCLOUDFOTA>`, when it is not already open.
-      In that case, ``<ready>`` stays ``0``, and the automatic upload of :ref:`#XNRFCLOUDOBSAUTO <SM_AT_NRFCLOUDOBSAUTO>` is not performed.
-      When you then issue ``AT#XNRFCLOUD=1``, the existing connection is reused and ``<ready>`` changes to ``1``.
+      The value reflects the CoAP library's connection state.
+      It can remain ``1`` until the library detects that the connection is no longer usable.
 
 <send_location>
    Integer.
@@ -236,7 +247,7 @@ The ``#XNRFCLOUDPOS`` command sends a request to nRF Cloud to determine the devi
 The request uses information from the cellular network, Wi-Fi® access points, or both.
 
 .. note::
-   To use ``#XNRFCLOUDPOS``, the device must be connected to nRF Cloud using :ref:`#XNRFCLOUD <SM_AT_NRFCLOUD>`.
+   To use ``#XNRFCLOUDPOS``, the device must be connected to nRF Cloud (see :ref:`#XNRFCLOUD <SM_AT_NRFCLOUD>`).
 
    .. only:: not nrf91m1
 
@@ -402,6 +413,12 @@ Only one FOTA session can be ongoing at a time, regardless of which command init
 
 The direct DFU commands (see :ref:`DFU_AT_commands`) reserve the same update targets.
 The ``#XNRFCLOUDFOTA`` command cannot start an update while direct DFU has reserved them.
+``#XNRFCLOUDFOTA`` connects to nRF Cloud if the device is not connected.
+The connection stays open after the command completes.
+Use ``AT#XNRFCLOUD=0`` to close it.
+See :ref:`SM_AT_NRFCLOUD`.
+
+|badge_nrf91m1_v2_0_1| The connection is reported with the ``#XNRFCLOUD`` notification.
 
 .. note::
    |badge_nrf91m1_v2_0_1|
@@ -882,6 +899,8 @@ The parameters and their defined values are the following:
 
 The first upload runs when the interval expires, not when the automatic upload is enabled.
 An upload that falls while there is no connection to nRF Cloud is skipped, and the next one is scheduled as usual.
+
+|badge_nrf91m1_v2_0_1| The automatic upload does not open the connection, but uses it whenever it is open.
 
 The automatic upload is silent and does not send any unsolicited notifications.
 

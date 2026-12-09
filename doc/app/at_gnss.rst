@@ -26,7 +26,7 @@ The :ref:`nRF Cloud A-GNSS <nrf:lib_nrf_cloud_agnss>` service can be used with t
    Both the :ref:`nRF Cloud A-GNSS <nrf:lib_nrf_cloud_agnss>` service and the :ref:`nRF Cloud P-GPS <nrf:lib_nrf_cloud_pgps>` service can be used with the module, either together or independently of each other.
    Using them reduces the time it takes for the GNSS module to estimate device position.
 
-   To use either of them, the device must be connected to nRF Cloud (using the :ref:`#XNRFCLOUD <SM_AT_NRFCLOUD>` AT command) when starting the GNSS module.
+   To use either of them, the device must be connected to nRF Cloud (see the :ref:`#XNRFCLOUD <SM_AT_NRFCLOUD>` AT command) when starting the GNSS module.
    In addition, the following Kconfig options must be enabled:
 
    * :kconfig:option:`CONFIG_NRF_CLOUD_AGNSS` to use A-GNSS.
