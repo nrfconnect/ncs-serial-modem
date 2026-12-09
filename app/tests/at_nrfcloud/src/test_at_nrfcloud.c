@@ -79,7 +79,6 @@ extern void at_monitor_dispatch(const char *at_notif);
 
 /* Memfault stubs (memfault_stubs.c) */
 #include <sys/types.h>
-#include "date_time.h"
 #include "memfault/core/data_packetizer.h"
 #include "memfault/http/http_client.h"
 extern bool test_memfault_periodic_upload_enabled;
@@ -92,8 +91,7 @@ extern const char *test_memfault_upload_seen_api_key;
 extern char test_memfault_crash_type[];
 extern int test_memfault_crash_call_count;
 extern int test_memfault_crash_return;
-extern int test_memfault_date_time_evt_count;
-extern enum date_time_evt_type test_memfault_date_time_evt_type;
+extern int test_date_time_update_count;
 extern void test_memfault_set_chunks(const char * const chunks[], size_t count);
 extern void test_memfault_stubs_reset(void);
 extern void test_fault_settings_reset(void);
@@ -158,6 +156,7 @@ void setUp(void)
 	cmock_nrf_modem_at_Init();
 	cmock_nrf_cloud_coap_Init();
 	test_coap_connected = false;
+	test_date_time_update_count = 0;
 	__cmock_nrf_cloud_coap_is_connected_Stub(test_coap_is_connected);
 	test_memfault_stubs_reset();
 	test_fault_settings_reset();
@@ -258,17 +257,18 @@ void test_xnrfcloud_connect_ok(void)
 }
 
 /*
- * Tests that connect forwards date_time events to Memfault, whose own handler is replaced by
- * date_time_update_async().
+ * Tests that connect requests a date/time update, as the date_time library does not do it
+ * by itself, and that it does so also when the connection was already open.
  */
-void test_xnrfcloud_connect_forwards_date_time_to_memfault(void)
+void test_xnrfcloud_connect_requests_date_time_update(void)
 {
-	test_coap_connected = false;
-
 	helper_xnrfcloud_connect_ok();
+	TEST_ASSERT_EQUAL(1, test_date_time_update_count);
 
-	TEST_ASSERT_EQUAL(1, test_memfault_date_time_evt_count);
-	TEST_ASSERT_EQUAL(DATE_TIME_OBTAINED_NTP, test_memfault_date_time_evt_type);
+	clear_captured_response();
+	send_at_command("AT#XNRFCLOUD=1\r\n");
+	k_sleep(K_MSEC(1));
+	TEST_ASSERT_EQUAL(2, test_date_time_update_count);
 
 	clear_captured_response();
 	helper_xnrfcloud_disconnect_ok();
