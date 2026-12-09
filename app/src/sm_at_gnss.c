@@ -48,6 +48,9 @@ LOG_MODULE_REGISTER(sm_gnss, CONFIG_SM_LOG_LEVEL);
 #define GPS_TO_UNIX_UTC_OFFSET_SECONDS	(315964800UL)
 /* UTC/GPS time offset as of 1st of January 2017. */
 #define GPS_TO_UTC_LEAP_SECONDS	(18UL)
+/* Maximum wait time for a valid time before starting GNSS with cloud assistance. */
+#define GNSS_TIME_WAIT_MS	5000
+#define GNSS_TIME_POLL_MS	100
 
 /** #XGNSS operations. */
 enum sm_gnss_operation {
@@ -171,6 +174,27 @@ static void gps_sec_to_day_time(int64_t gps_sec, uint16_t *gps_day, uint32_t *gp
 }
 #endif
 
+/* A-GNSS and P-GPS need a valid time. The date_time library does not update it by itself without
+ * the LTE link control library, so it is requested when connecting to nRF Cloud.
+ * A time that is valid is used as is, even if old, as the clock drifts only seconds per week.
+ * If there is no time yet, for example after a reboot, wait a short while for the update.
+ */
+static void gnss_wait_for_time(void)
+{
+	if (date_time_is_valid()) {
+		return;
+	}
+
+	date_time_update_async(NULL);
+	for (int i = 0; i < GNSS_TIME_WAIT_MS / GNSS_TIME_POLL_MS; i++) {
+		k_sleep(K_MSEC(GNSS_TIME_POLL_MS));
+		if (date_time_is_valid()) {
+			return;
+		}
+	}
+	LOG_WRN("Failed to get current time");
+}
+
 static void on_gnss_evt_agnss_req(void)
 {
 	if (!gnss_cloud_assistance) {
@@ -195,6 +219,10 @@ static int gnss_startup(void)
 {
 	int ret;
 
+	if (IS_ENABLED(CONFIG_SM_NRF_CLOUD) && gnss_cloud_assistance) {
+		gnss_wait_for_time();
+	}
+
 #if defined(CONFIG_SM_NRF_CLOUD)
 
 #if defined(CONFIG_NRF_CLOUD_AGNSS)
@@ -217,6 +245,7 @@ static int gnss_startup(void)
 			struct nrf_modem_gnss_agnss_gps_data_system_time_and_sv_tow gps_time = {0};
 
 			gps_sec_to_day_time(gps_sec, &gps_time.date_day, &gps_time.time_full_s);
+			gps_time.time_frac_ms = utc_now_ms % MSEC_PER_SEC;
 			ret = nrf_modem_gnss_agnss_write(&gps_time, sizeof(gps_time),
 					NRF_MODEM_GNSS_AGNSS_GPS_SYSTEM_CLOCK_AND_TOWS);
 			if (ret) {

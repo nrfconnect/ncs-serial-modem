@@ -34,17 +34,10 @@ int nrf_cloud_client_id_get(char *id_buf, size_t id_buf_sz)
 	return 0;
 }
 
+int test_date_time_update_count;
+
 int date_time_update_async(date_time_evt_handler_t evt_handler)
 {
-	/*
-	 * Immediately invoke the handler with DATE_TIME_OBTAINED_NTP so that
-	 * nrfcloud_conn_work_fn's k_sem_take(&sem_date_time, K_SECONDS(10))
-	 * returns at once instead of timing out.
-	 */
-	if (evt_handler != NULL) {
-		struct date_time_evt evt = {.type = DATE_TIME_OBTAINED_NTP};
-
-		evt_handler(&evt);
-	}
+	test_date_time_update_count++;
 	return 0;
 }

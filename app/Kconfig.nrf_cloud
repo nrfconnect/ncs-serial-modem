@@ -89,6 +89,16 @@ endchoice
 configdefault DATE_TIME
 	default y
 
+# Without the LTE link control library the date_time library cannot tell whether
+# the device is registered to the network, so it must not update the time on its own.
+configdefault DATE_TIME_AUTO_UPDATE
+	default n
+
+# The library does not allow disabling the periodic update with 0, as DATE_TIME_TOO_OLD_SECONDS
+# must not exceed the interval, so make it rare instead: once a week.
+configdefault DATE_TIME_UPDATE_INTERVAL_SECONDS
+	default 604800
+
 # Enable modem info, used by nRF Cloud A-GNSS and by Memfault LTE metrics.
 configdefault MODEM_INFO
 	default y
