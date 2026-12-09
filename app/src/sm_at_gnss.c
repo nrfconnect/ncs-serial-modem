@@ -271,6 +271,31 @@ static int gnss_startup(void)
 	}
 #endif /* CONFIG_SM_LOG_LEVEL_DBG */
 
+#if defined(CONFIG_SM_NRF9251_SUPPORT)
+	ret = nrf_modem_gnss_nmea_talker_mode_set(NRF_MODEM_GNSS_NMEA_TALKER_MODE_STANDARD);
+	if (ret < 0) {
+		LOG_WRN("Failed to set NMEA talker mode: %d", ret);
+	}
+
+	/* The modem default enables all signals supported by the firmware, which includes
+	 * Galileo E1 OS on the nRF9251. Set the mask explicitly so that
+	 * CONFIG_SM_GNSS_GALILEO_E1 controls whether Galileo is used.
+	 * Must be set before GNSS is started.
+	 */
+	uint8_t signal_mask = NRF_MODEM_GNSS_SYSTEM_GPS_L1_CA_MASK |
+			      NRF_MODEM_GNSS_SYSTEM_QZSS_L1_CA_MASK;
+
+	if (IS_ENABLED(CONFIG_SM_GNSS_GALILEO_E1)) {
+		signal_mask |= NRF_MODEM_GNSS_SYSTEM_GAL_E1_OS_MASK;
+	}
+
+	ret = nrf_modem_gnss_signal_mask_set(signal_mask);
+	if (ret) {
+		LOG_ERR("Failed to set GNSS signal mask: %d", ret);
+		return ret;
+	}
+#endif /* CONFIG_SM_NRF9251_SUPPORT */
+
 	ret = nrf_modem_gnss_start();
 	if (ret) {
 		LOG_ERR("Failed to start GNSS: %d", ret);
@@ -314,10 +339,18 @@ static int read_agnss_req(struct nrf_modem_gnss_agnss_data_frame *req)
 		return err;
 	}
 
-	LOG_DBG("A-GNSS req: ephe=0x%08x alm=0x%08x flags=0x%08x",
-		(uint32_t)req->system[0].sv_mask_ephe,
-		(uint32_t)req->system[0].sv_mask_alm,
-		req->data_flags);
+	LOG_DBG("A-GNSS req: flags=0x%08x systems=%u", req->data_flags, req->system_count);
+	for (int i = 0; i < MIN(req->system_count, NRF_MODEM_GNSS_MAX_SYSTEMS); i++) {
+		LOG_DBG("  system %u: ephe=0x%016llx alm=0x%016llx",
+			req->system[i].system_id,
+			(unsigned long long)req->system[i].sv_mask_ephe,
+			(unsigned long long)req->system[i].sv_mask_alm);
+	}
+#if defined(CONFIG_SM_GNSS_GALILEO_E1)
+	if (req->data_flags & NRF_MODEM_GNSS_AGNSS_GGTO_REQUEST) {
+		LOG_DBG("  GGTO requested");
+	}
+#endif
 
 	return 0;
 }

@@ -544,6 +544,13 @@ config SM_NRF9251_SUPPORT
 	help
 	  Support for the nRF9251 is experimental.
 
+config SM_GNSS_GALILEO_E1
+	bool "Galileo E1 OS GNSS signal"
+	depends on SM_NRF9251_SUPPORT
+	default y
+	help
+	  Enable the Galileo E1 OS signal.
+
 module = SM
 module-str = serial modem
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
