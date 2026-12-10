@@ -177,12 +177,15 @@ To set up the DK, follow the instructions in :ref:`nrf91m1_uart_nrf9151dk` with 
 * Modem firmware: :file:`mfw_nrf91x1_2.0.4.zip`
 * Application firmware: :file:`serial_modem_nrf91m1_2.0.0.zip`, which contains the :file:`serial_modem_nrf91m1_2.0.0.hex` image that you program to the DK
 
+The `Quick Start app`_ programs these versions.
+If you program newer versions with the `Programmer app`_, you cannot use the update images in this section.
+
 See :ref:`nrf91m1_update_images` for the contents of the packages.
 
 The update procedures in this section work the same way on the DK as on the |SM|.
 To repeat a procedure, or to start from an earlier firmware version, program the :file:`serial_modem_nrf91m1_2.0.0.hex` image to the DK again.
 To return to an earlier modem firmware version, program the modem firmware package again.
-If programming fails, erase the DK using the Programmer app and try again.
+If programming fails, erase the DK using the `Programmer app`_ and try again.
 
 .. _nrf91m1_update_dfu_host:
 
