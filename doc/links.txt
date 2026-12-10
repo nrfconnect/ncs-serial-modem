@@ -28,6 +28,7 @@
 
 .. _`Cellular Monitor app`: https://docs.nordicsemi.com/bundle/nrf-connect-cellularmonitor/page/index.html
 .. _`Serial Terminal app`: https://docs.nordicsemi.com/bundle/nrf-connect-serial-terminal/page/index.html
+.. _`Quick Start app`: https://docs.nordicsemi.com/r/bundle/nrf-connect-for-desktop/page/quick-start-app
 .. _`Board Configurator app`: https://docs.nordicsemi.com/bundle/nrf-connect-board-configurator/page/index.html
 .. _`Programmer app`: https://docs.nordicsemi.com/r/bundle/nrf-connect-for-desktop/page/programmer-app
 .. _`Programming nRF91x1 DK firmware`: https://docs.nordicsemi.com/r/bundle/nrf-connect-for-desktop/page/app/pc-nrfconnect-programmer/programming_91dk.html/nrf91x1-dk
@@ -87,8 +88,8 @@
 .. _`Serial Modem PPP Linux host`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/main/app/sm_cellular_modem.html#use-case-linux-host
 .. _`Serial Modem PPP Zephyr host`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/main/app/sm_cellular_modem.html#use-case-zephyr-host
 .. _`nRF91M1 AT Commands Reference Guide`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/index_nrf91m1.html
-.. _`nRF91M1 UART configuration`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#nrf91m1-uart-configuration
-.. _`Run the application firmware on the nRF9151 DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#nrf91m1-uart-nrf9151dk
+.. _`nRF91M1 UART configuration`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html
+.. _`Run the application firmware on the nRF9151 DK or nRF9151 SMA DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#run-the-application-firmware-on-the-nrf9151-dk
 
 .. _`DevZone`: https://devzone.nordicsemi.com/
 
