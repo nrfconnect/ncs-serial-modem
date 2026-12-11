@@ -3,7 +3,8 @@
 
 manifest:
   # Optional projects. Enable with: west config manifest.group-filter -- +nusim
-  group-filter: [-nusim]
+  # or: west config manifest.group-filter -- +softsim
+  group-filter: [-nusim, -softsim]
 
   self:
     import: submanifests
