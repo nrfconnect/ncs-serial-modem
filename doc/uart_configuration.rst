@@ -394,12 +394,29 @@ This achieves the lowest possible power consumption, as the UART is one of the p
 Power consumption can be reduced from hundreds of microamps to just a few microamps when the UART is powered down.
 
 UART power management is completely independent of the modem power management (CFUN, PSM, eDRX, and so on).
-By actively managing the UART power state through DTR control, the |SiP| achieves ultra-low power consumption of approximately 2 µA when the cellular modem enters  Power Saving Mode (PSM) and the UART is powered down.
+By actively managing the UART power state through DTR control, the |SiP| achieves ultra-low power consumption of approximately 2.7 µA when the cellular modem enters Power Saving Mode (PSM) and the UART is powered down.
 For comparison, the `nRF9151 Product Specification`_ lists a typical current of 510 µA for UARTE transferring data at 115200 bps.
 The |SiP| retains all the RAM content while in any of the power saving modes, so the application can resume from where it left off when the UART is powered up.
 Full network context is maintained, including socket connections, TLS/DTLS sessions, and so on.
 LTE connection is automatically resumed when there is outgoing data to be sent.
 No other GPIO control is required to utilize the PSM or eDRX modes.
+
+.. _uart_power_down:
+
+UART power-down
+===============
+
+To power down the UART, the host deasserts the **DTR** signal.
+After a short delay, the |SM| disables its UART and releases its **RTS** and **TX** pins.
+The pull-ups on the host CTS and RX pins hold these lines high.
+The internal pull-ups on the |SM| **RX** and **CTS** pins are disabled (see :ref:`uart_pull_up_power`).
+
+.. figure:: /images/uart-power-down-sequence.svg
+   :alt: UART power-down sequence diagram
+
+   Timing diagram showing the UART power-down initiated by the host
+
+If the |SM| has data to send while the UART is powered down, it asserts **RI** (see :ref:`uart_incoming_data_wake_up`).
 
 .. _uart_incoming_data_wake_up:
 
@@ -408,24 +425,19 @@ Incoming data wake-up
 
 When the UART is powered down and there is incoming data, the |SM| asserts the **RI** pin to notify the host.
 The host must handle the RI signal by powering up its UART device and asserting the DTR line, signaling to the |SM| that the UART is powered on and ready to receive data.
-The RI signal remains asserted until the UART is activated and ready to transmit data.
+Once DTR is asserted, the |SM| enables its UART interface.
+The RI signal remains asserted until the |SM| UART is enabled, which ensures that both ends of the communication link are ready before data transmission begins.
 
 .. figure:: /images/cmux-wakeup-timing.svg
    :alt: Modem waking up the host timing diagram
 
-   Sequence diagram showing the wake-up sequence when the UART is powered down
-
-This sequence diagram illustrates the wake-up sequence when the UART is powered down.
-The RI signal triggers the host to power up its UART and assert DTR.
-Once the host UART is ready and DTR is asserted, the |SM| enables its UART interface.
-The RI signal remains active throughout this process and only returns to inactive once the |SM| UART is active.
-This coordinated wake-up ensures both ends of the communication link are ready before data transmission begins.
+   Timing diagram showing the wake-up sequence when the UART is powered down
 
 **With hardware flow control -**  The host can observe its CTS pin (connected to |SM|'s RTS) to know when |SM| is ready to receive data.
-When |SM| starts driving its RTS pin, the host knows that |SM| is ready to receive.
-The host must also have a pull-up on its CTS pin.
+The |SM| RTS pin is floating while its UART is disabled, so the host must have a pull-up on its CTS pin to read it as deasserted.
+When |SM| enables its UART, it starts driving RTS low, and the host knows that |SM| is ready to receive.
 
-**Without hardware flow control-** The host must monitor the RI signal, which is de-asserted when the |SM| UART becomes ready to receive data.
+**Without hardware flow control-** The host must monitor the RI signal, which is deasserted when the |SM| UART becomes ready to receive data.
 Alternatively, the host can implement a sufficient timeout between asserting DTR and initiating its first TX operation.
 See :ref:`uart_without_flow_control` for how to configure |SM| to transmit without hardware flow control.
 
@@ -434,18 +446,27 @@ Host-initiated wake-up
 
 When the host processor needs to send data, it first powers up the UART device, then asserts the DTR signal to indicate that the UART is active.
 The modem detects the DTR assertion and powers up its UART interface, allowing communication to resume.
+With hardware flow control, the |SM| starts driving its **RTS** pin when its UART is enabled.
+Until then, **RTS** is floating and the host pull-up on its CTS pin holds it deasserted.
 
 .. figure:: /images/cmux-host-wakeup-modem.svg
    :alt: Host waking up the modem
 
-   Sequence diagram showing host-initiated wake-up of the modem
+   Timing diagram showing host-initiated wake-up of the modem
 
 
 Boot-up scenario
 ================
 
-To boot-up the |SM|, the host asserts **ENABLE**, **DTR**, and enables its UART (driving |SM| **CTS** low).
-The |SM| firmware initializes within approximately 2000 ms, during which it activates its UART and asserts **RTS** to signal readiness.
+To boot-up the |SM|, the host first applies **VDD** and asserts **ENABLE**.
+After at least 6 ms, the host applies **VDD_GPIO**, asserts **DTR**, and enables its UART (driving |SM| **CTS** low).
+Applying **VDD_GPIO** before the |SiP| has completed its hardware boot leaves the GPIO states undefined.
+Do not apply **VDD_GPIO** while **ENABLE** is low, and do not drive or pull up the |SiP| GPIO pins while **VDD_GPIO** is off.
+See `nRF9151 Hardware Design Guidelines — VDD_GPIO`_ for the power sequencing requirements.
+
+The |SM| firmware initializes within approximately 1.5 seconds after **ENABLE** goes high, during which it activates its UART and starts driving **RTS** low to signal readiness.
+Until then, **RTS** is floating and the host pull-up on its CTS pin holds it deasserted.
+The **RI** pin is also floating until the |SM| firmware initializes, so the host should have a pull-up on its RI input to keep it deasserted.
 |SM| then transmits a ``"Ready"`` message on **TX**, confirming that the link is operational.
 
 .. figure:: /images/boot-up-sequence.svg
@@ -460,16 +481,49 @@ Driving it to a logic low brings the device into an extremely low-current state.
 Any internal state not retained in non‑volatile memory is lost, and a full boot-up sequence is required when **ENABLE** is reasserted.
 See `nRF9151 Hardware Design Guidelines — ENABLE`_ for more information about the ENABLE pin.
 
+Shutdown scenario
+=================
+
+To power off the |SiP| completely, do the following in order:
+
+1. Stop the LTE modem and wait for it to shut down.
+   The modem shutdown typically takes 1.6 s and at most 79 s.
+#. Stop driving the |SiP| GPIO pins from the host, including **DTR** and **CTS**.
+   The internal pull-up of the |SiP| pulls **DTR** high, which powers down the UART.
+   The internal pull-up of **CTS** is disabled when the UART is powered down.
+#. Disable the host pull-ups on its CTS, RX, and RI inputs, unless they are powered from **VDD_GPIO**.
+   The host must ignore these inputs until the |SM| is started again.
+#. Remove **VDD_GPIO**.
+#. Drive **ENABLE** low.
+#. Optionally, remove **VDD**.
+
+If **ENABLE** goes low while **VDD_GPIO** is still present, the GPIO states of the |SiP| are undefined.
+If **VDD_GPIO** is low while the host drives or pulls a GPIO pin high, the current consumption becomes high.
+See `nRF9151 Hardware Design Guidelines — VDD_GPIO`_ for the power sequencing requirements.
+To start the |SM| again, keep **ENABLE** low for at least 1 s, then follow the `Boot-up scenario`_.
+
+.. figure:: /images/shutdown-sequence.svg
+   :alt: Shutdown sequence diagram
+
+   Signal sequence during a shutdown
+
 Reset scenario
 ==============
 
-To reset the |SiP| to a known state, do one of the following:
+To reset the |SiP| to a known state, drive **nRESET** low for at least 5 µs.
+The |SiP| has an internal pull-up on **nRESET**, so the host must use an open-drain output and no external pull-up.
+A reset with **nRESET** works even if the UART is stuck, unlike the :ref:`#XRESET <SM_AT_XRESET>` AT command, which requires a working UART link.
 
-* Drive **nRESET** low for at least 5 µs.
-* Power cycle the |SiP| with **ENABLE**.
-  Keep **ENABLE** low for at least 1 s.
-
+While the |SiP| is in reset, its output pins (**RI**, **RTS**, and **TX**) are floating.
+The host pull-ups hold these pins at their inactive levels, so the host does not see a wake-up request or incoming data.
 After the reset, the startup sequence is the same as in the `Boot-up scenario`_.
+The |SM| drives **RI** inactive, asserts **RTS**, and sends the ``"Ready"`` message on **TX** within approximately 1.5 seconds.
+The host must wait for the ``"Ready"`` message before it sends AT commands.
+
+.. figure:: /images/reset-sequence.svg
+   :alt: Reset sequence diagram
+
+   Signal sequence during a reset with nRESET
 
 .. _uart_pull_up_power:
 
@@ -554,7 +608,7 @@ The approach for a custom |SM| build is the following:
 **Key requirements:**
 
 * The host must enable its own UART before asserting DTR.
-* To detect when |SM| is ready to receive, monitor the RI signal (de-asserted when ready) or use a sufficient timeout after DTR assertion.
+* To detect when |SM| is ready to receive, monitor the RI signal (deasserted when ready) or use a sufficient timeout after DTR assertion.
 * See `Incoming data wake-up`_ for detailed timing information.
 * In boot-up scenarios, the host must wait for the ``"Ready"`` message from |SM| before sending any data.
 
