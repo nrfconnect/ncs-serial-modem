@@ -24,4 +24,5 @@
    at_sms
    at_socket
    at_trace
+   at_wifi
    at_data_mode

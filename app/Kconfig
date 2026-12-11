@@ -245,6 +245,14 @@ config SM_PGPS_INJECT_FIX_DATA
 
 endif # SM_GNSS
 
+config SM_WIFI_SCAN
+	bool "Modem Wi-Fi scanning support"
+	depends on SM_NRF9251_SUPPORT && !WIFI_NRF92
+	help
+	  Enable modem Wi-Fi scanning and the AT#XWIFISCAN command. It cannot
+	  be used with the nRF92 Wi-Fi driver because both register the modem
+	  scan callback.
+
 config SM_ICMP
 	bool "ICMP ping support"
 	default y
