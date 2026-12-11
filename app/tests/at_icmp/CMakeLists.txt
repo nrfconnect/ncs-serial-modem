@@ -22,6 +22,7 @@ add_custom_target(
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../..
     COMMENT "Regenerating sm_version.h"
 )
+add_dependencies(app generate_version_header)
 zephyr_include_directories("${GENERATED_DIR}")
 
 # Compiler options to set configuration values
