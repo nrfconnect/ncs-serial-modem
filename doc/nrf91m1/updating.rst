@@ -67,7 +67,8 @@ Application firmware images
 ===========================
 
 The application firmware package is available on the `nRF91M1 Downloads`_ page.
-The package contains the images that the update procedures send to the |SM|, and the image for programming the firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board.
+The package contains the images that the update procedures send to the |SM|, and the production image for programming the firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board.
+It also contains the modem firmware package (see `Modem firmware images`_), debug symbols, and checksums.
 
 .. list-table::
    :header-rows: 1
@@ -77,8 +78,8 @@ The package contains the images that the update procedures send to the |SM|, and
      - Image
      - Description
    * - :file:`serial_modem_nrf91m1_2.0.0.zip`
-     - :file:`serial_modem_nrf91m1_2.0.0_nrf9151dk.hex`
-     - The firmware image that is pre-programmed to the nRF91M1 module.
+     - :file:`serial_modem_nrf91m1_2.0.0.hex`
+     - The firmware image that is programmed to the nRF91M1 module in production.
        Use it to program the nRF91M1 firmware v2.0.0 to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board (see :ref:`nrf91m1_update_dk`).
    * -
      - :file:`serial_modem_nrf91m1_2.0.0.bin`
@@ -102,6 +103,7 @@ Modem firmware images
 
 The modem firmware packages are available on the `nRF9151 Downloads`_ page.
 Each package contains the modem firmware and the images that the update procedures send to the |SM|.
+The :file:`mfw_nrf91x1_2.0.4.zip` package is also included in the application firmware package.
 You can also program a whole package to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board (see :ref:`nrf91m1_update_dk`).
 
 .. list-table::
@@ -162,10 +164,10 @@ The firmware on the |SM| can be changed only with the update methods described i
 
 .. _nrf91m1_update_dk:
 
-Testing updates with the nRF9151 DK
-***********************************
+Testing updates with the nRF9151 (SMA) DK
+*****************************************
 
-You can use the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board to try the update procedures without the one-way limitations of the |SM| described in :ref:`nrf91m1_update_rollback`.
+You can use the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board or the `nRF9151 SMA DK`_ to try the update procedures without the one-way limitations of the |SM| described in :ref:`nrf91m1_update_rollback`.
 The nRF91M1 firmware does not set APPROTECT or ERASEPROTECT, and the modem does not have ``AT%XPRODDONE`` set.
 This means that you can always program the DK again with any firmware, including any modem firmware, and return to an earlier version that way.
 The rollback protection of the application and MCUboot in the nRF91M1 firmware still applies on the DK while the firmware is running, so the updates themselves cannot go backwards.
@@ -173,14 +175,17 @@ The rollback protection of the application and MCUboot in the nRF91M1 firmware s
 To set up the DK, follow the instructions in :ref:`nrf91m1_uart_nrf9151dk` with the following packages:
 
 * Modem firmware: :file:`mfw_nrf91x1_2.0.4.zip`
-* Application firmware: :file:`serial_modem_nrf91m1_2.0.0.zip`, which contains the :file:`serial_modem_nrf91m1_2.0.0_nrf9151dk.hex` image that you program to the DK
+* Application firmware: :file:`serial_modem_nrf91m1_2.0.0.zip`, which contains the :file:`serial_modem_nrf91m1_2.0.0.hex` image that you program to the DK
+
+The `Quick Start app`_ programs these versions.
+If you program newer versions with the `Programmer app`_, you cannot use the update images in this section.
 
 See :ref:`nrf91m1_update_images` for the contents of the packages.
 
 The update procedures in this section work the same way on the DK as on the |SM|.
-To repeat a procedure, or to start from an earlier firmware version, program the :file:`serial_modem_nrf91m1_2.0.0_nrf9151dk.hex` image to the DK again.
+To repeat a procedure, or to start from an earlier firmware version, program the :file:`serial_modem_nrf91m1_2.0.0.hex` image to the DK again.
 To return to an earlier modem firmware version, program the modem firmware package again.
-If programming fails, erase the DK using the Programmer app and try again.
+If programming fails, erase the DK using the `Programmer app`_ and try again.
 
 .. _nrf91m1_update_dfu_host:
 

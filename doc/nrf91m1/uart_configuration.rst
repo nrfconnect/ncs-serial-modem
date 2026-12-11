@@ -164,8 +164,9 @@ You can flash the nRF91M1 firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/
 
 .. important::
    The UART stays disabled until the **DTR** pin is asserted.
-   On the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board, you must connect **P0.31** (DTR) to **GND**.
+   If you did not run the `Quick Start app`_ for the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board, you must connect **P0.31** (DTR) to **GND**.
    Otherwise, the |SM| does not respond to AT commands.
+   If you ran the `Quick Start app`_ for the board, **DTR** is low by default, so you do not need the jumper wire (see :ref:`nrf91m1_uart_nrf9151dk`).
 
 On the DK, the SiP is an nRF9151, and the UART pins follow the pin mapping of the nRF91M1 as listed in the following table:
 
@@ -199,15 +200,33 @@ Run the application firmware on the nRF9151 DK
 
 To test the nRF91M1 application firmware on the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board, complete the following steps:
 
-1. Download the modem firmware and the application firmware from the `nRF91M1 Downloads`_ page.
-#. Install the `Programmer app`_ in nRF Connect for Desktop.
-#. Program the modem firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board using the Programmer app.
-   Follow the instructions for the modem firmware in `Programming nRF91x1 DK firmware`_.
-#. Unzip the application firmware package.
-   Program the :file:`.hex` file to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board using the Programmer app.
-   Follow the instructions for the application firmware in `Programming nRF91x1 DK firmware`_, which differ from the instructions for the modem firmware.
-#. Connect **P0.31** (DTR) to **GND** using a jumper wire.
-   Currently, you must use a physical jumper wire, but in the future, you can use the `Board Configurator app`_ in nRF Connect for Desktop.
+1. Set up the board with the `Quick Start app`_ v1.16.0 or later in nRF Connect for Desktop.
+   You need to do this only once for each board, so skip this step if you have already done it.
+
+   a. Connect the board and open the `Quick Start app`_.
+   #. In the :guilabel:`Program` step, select :guilabel:`Serial Modem`.
+      The app programs the modem firmware and the nRF91M1 application firmware to the board.
+      It also updates the board controller firmware of the board, so that you can control the **DTR** signal with the `Board Configurator app`_.
+
+   The firmware versions that the app programs are not always the latest versions.
+
+#. Program the latest firmware versions to the board with the `Programmer app`_.
+   You can skip this step if the versions that the `Quick Start app`_ programmed are the ones you need.
+
+   a. Check the `nRF91M1 Downloads`_ page for newer versions, and download the modem firmware and the application firmware.
+   #. Install the `Programmer app`_ in nRF Connect for Desktop.
+   #. Program the modem firmware to the board using the `Programmer app`_.
+      Follow the instructions for the modem firmware in `Programming nRF91x1 DK firmware`_.
+   #. Unzip the application firmware package.
+      Program the :file:`.hex` file in the root of the package to the board using the `Programmer app`_.
+      Follow the instructions for the application firmware in `Programming nRF91x1 DK firmware`_, which differ from the instructions for the modem firmware.
+
+#. Enable UART0 by asserting the **DTR** signal:
+
+   * If you ran the `Quick Start app`_ for the board, **DTR** is low by default, so no action is needed.
+     You can change the **DTR** signal in the `Board Configurator app`_ when the board controller firmware is version 1.2.2 or higher.
+   * If you did not run the `Quick Start app`_ for the board, connect **P0.31** (DTR) to **GND** using a jumper wire.
+
 #. Open a serial terminal on VCOM0 using the settings listed in :ref:`nrf91m1_uart_dk_pc_host`.
 #. Press the **RESET** button on the board and wait for the ``Ready`` message.
 #. Send ``AT``.
@@ -218,7 +237,7 @@ To test the nRF91M1 application firmware on the :doc:`nrf9151dk <zephyr:boards/n
 PC host
 =======
 
-When you use the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board with a PC host, you must connect the **DTR** pin to **GND** to enable UART0, as described in :ref:`nrf91m1_uart_nrf9151dk`.
+When you use the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board with a PC host, you must assert the **DTR** signal to enable UART0, as described in :ref:`nrf91m1_uart_nrf9151dk`.
 
 When you use a PC serial terminal application (for example, PuTTY, Tera Term, minicom) to send AT commands, configure the terminal as follows:
 
