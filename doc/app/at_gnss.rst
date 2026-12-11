@@ -21,6 +21,9 @@ The set command allows you to start and stop the GNSS module.
 
 The :ref:`nRF Cloud A-GNSS <nrf:lib_nrf_cloud_agnss>` service can be used with the module to reduce the time it takes for the GNSS module to estimate device position.
 
+On the nRF9251, the Galileo E1 OS signal is enabled in addition to GPS L1 C/A and QZSS L1 C/A when :kconfig:option:`CONFIG_SM_GNSS_GALILEO_E1` is enabled (default).
+Galileo ephemeris, almanac, and GPS-to-Galileo Time Offset (GGTO) assistance data is also requested from nRF Cloud when A-GNSS is used.
+
 .. only:: not nrf91m1
 
    Both the :ref:`nRF Cloud A-GNSS <nrf:lib_nrf_cloud_agnss>` service and the :ref:`nRF Cloud P-GPS <nrf:lib_nrf_cloud_pgps>` service can be used with the module, either together or independently of each other.
