@@ -21,7 +21,9 @@ LOG_MODULE_REGISTER(sm_carrier, CONFIG_SM_LOG_LEVEL);
 /* Static variable to report the memory free resource. */
 static int m_mem_free;
 static void reconnect_wk(struct k_work *work);
+#if defined(CONFIG_SM_CARRIER_AUTO_CONTROL)
 static K_WORK_DELAYABLE_DEFINE(reconnect_work, reconnect_wk);
+#endif
 
 /* Global functions defined in different files. */
 void lte_auto_connect(void);
@@ -163,6 +165,10 @@ int lwm2m_carrier_event_handler(const lwm2m_carrier_event_t *event)
 	case LWM2M_CARRIER_EVENT_LTE_LINK_UP:
 		LOG_DBG("LWM2M_CARRIER_EVENT_LTE_LINK_UP");
 		k_work_reschedule_for_queue(&sm_work_q, &reconnect_work, SM_UART_RESPONSE_DELAY);
+#if !defined(CONFIG_SM_AUTO_CONNECT)
+		/* lte_auto_connect() does nothing, AT+CFUN=1 to be issued. */
+		err = -1;
+#endif
 		break;
 	case LWM2M_CARRIER_EVENT_LTE_LINK_DOWN:
 		LOG_DBG("LWM2M_CARRIER_EVENT_LTE_LINK_DOWN");
