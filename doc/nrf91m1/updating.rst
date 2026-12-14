@@ -66,9 +66,19 @@ Unzip a package to get the images that the update procedures send to the |SM|.
 Application firmware images
 ===========================
 
-The application firmware package is available on the `nRF91M1 Downloads`_ page.
-The package contains the images that the update procedures send to the |SM|, and the production image for programming the firmware to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board.
-It also contains the modem firmware package (see :ref:`nrf91m1_update_modem_images`), debug symbols, and checksums.
+The application firmware packages are available on the `nRF91M1 Downloads`_ page.
+The nRF91M1 SiPs are always programmed in production with the application firmware v2.0.0.
+The latest release is v2.0.1.
+The :file:`serial_modem_nrf91m1_2.0.1.zip` package contains the images that the update procedures send to the |SM|.
+It also contains the production image :file:`serial_modem_nrf91m1_2.0.0.hex`, which you program to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board to start from the same state as the SiP, and the modem firmware package (see :ref:`nrf91m1_update_modem_images`).
+The :file:`serial_modem_nrf91m1_2.0.0.zip` package contains the files related to the v2.0.0 firmware image.
+Both packages contain debug symbols and checksums.
+
+Update the application firmware from v2.0.0 to the latest release, and test the update to the ``FOTA-TEST`` image and back to the latest release.
+
+.. note::
+   The :file:`serial_modem_nrf91m1_2.0.1.zip` package might not be available on the downloads page immediately after the documentation is published.
+   If you cannot find it, check again later.
 
 .. list-table::
    :header-rows: 1
@@ -77,26 +87,29 @@ It also contains the modem firmware package (see :ref:`nrf91m1_update_modem_imag
    * - Package
      - Image
      - Description
-   * - :file:`serial_modem_nrf91m1_2.0.0.zip`
+   * - :file:`serial_modem_nrf91m1_2.0.1.zip`
      - :file:`serial_modem_nrf91m1_2.0.0.hex`
      - The firmware image that is programmed to the nRF91M1 module in production.
        Use it to program the nRF91M1 firmware v2.0.0 to the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board (see :ref:`nrf91m1_update_dk`).
    * -
-     - :file:`serial_modem_nrf91m1_2.0.0.bin`
-     - Application update image v2.0.0.
-       Use it to test the application update (see :ref:`nrf91m1_update_application`).
+     - :file:`serial_modem_nrf91m1_2.0.1.bin`
+     - Application update image v2.0.1.
+       Use it to update the application from v2.0.0 to v2.0.1 and to update back from the ``FOTA-TEST`` image (see :ref:`nrf91m1_update_application`).
    * -
-     - :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin`
-     - Test application update image, with the ``FOTA-TEST`` custom version text.
-       Use it to test the application update (see :ref:`nrf91m1_update_application`).
+     - :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin`
+     - Test application update image, with the ``FOTA-TEST`` customer version text.
+       Use it to test the application update from v2.0.1 (see :ref:`nrf91m1_update_application`).
    * -
-     - :file:`mcuboot_nrf91m1_s0_v2-FOTA-TEST.bin`
-     - MCUboot version 2 update image for slot ``s0``.
-       Use it to test the MCUboot update (see :ref:`nrf91m1_update_mcuboot`).
+     - :file:`mcuboot_nrf91m1_s0_v3.bin`
+     - MCUboot version 3 update image for slot ``s0``.
+       Use it to update MCUboot (see :ref:`nrf91m1_update_mcuboot`).
    * -
-     - :file:`mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin`
-     - MCUboot version 2 update image for slot ``s1``.
-       Use it to test the MCUboot update (see :ref:`nrf91m1_update_mcuboot`).
+     - :file:`mcuboot_nrf91m1_s1_v3.bin`
+     - MCUboot version 3 update image for slot ``s1``.
+       Use it to update MCUboot (see :ref:`nrf91m1_update_mcuboot`).
+   * - :file:`serial_modem_nrf91m1_2.0.0.zip`
+     - Files related to the v2.0.0 firmware image
+     - The package of the production firmware v2.0.0.
 
 .. _nrf91m1_update_modem_images:
 
@@ -177,10 +190,9 @@ The rollback protection of the application and MCUboot in the nRF91M1 firmware s
 To set up the DK, follow the instructions in :ref:`nrf91m1_uart_nrf9151dk` with the following packages:
 
 * Modem firmware: :file:`mfw_nrf91x1_2.0.4.zip`
-* Application firmware: :file:`serial_modem_nrf91m1_2.0.0.zip`, which contains the :file:`serial_modem_nrf91m1_2.0.0.hex` image that you program to the DK
+* Application firmware: :file:`serial_modem_nrf91m1_2.0.1.zip`, which contains the :file:`serial_modem_nrf91m1_2.0.0.hex` image that you program to the DK
 
-The `Quick Start app`_ programs these versions.
-If you program newer versions with the `Programmer app`_, you cannot use the update images in this section.
+The `Quick Start app`_ programs the v2.0.0 production image and the modem firmware v2.0.4.
 
 See :ref:`nrf91m1_update_images` for the contents of the packages.
 
@@ -217,110 +229,197 @@ After the transfer, activate the update with a reset.
 Application update
 ******************
 
-The following procedure updates the application with the :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin` image and then back with the :file:`serial_modem_nrf91m1_2.0.0.bin` image.
-Both images have the application version ``2.0.0``, but the :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin` image has the custom version text ``FOTA-TEST``.
-The ``AT#XSMVER`` command returns the application version and the custom version text if there is one (see :ref:`SM_AT_XSMVER`).
-This makes the update visible in the ``AT#XSMVER`` response.
+The application update has two scenarios, which you can perform with each update method:
 
-Use this procedure to test your update path before you deploy your own application updates.
+* Update from v2.0.0 to the latest release v2.0.1.
+  The |SM| comes from production with v2.0.0, and you need the :file:`serial_modem_nrf91m1_2.0.1.bin` image from the :file:`serial_modem_nrf91m1_2.0.1.zip` package.
+  This update to a newer application version can be done in development or as a real field update.
+* Test update from the latest release v2.0.1 with the :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin` image, and then back with the :file:`serial_modem_nrf91m1_2.0.1.bin` image.
+  This update between images of the same version is only a test.
+  Both images have the application version ``2.0.1``, but the :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin` image has the customer version text ``FOTA-TEST``.
+  The ``AT#XSMVER`` command returns the application version and the customer version text if there is one (see :ref:`SM_AT_XSMVER`).
+  This makes the update visible in the ``AT#XSMVER`` response.
+
+Use these procedures to verify your update path before you deploy your own application updates.
 In production, the host must also supervise the activation of an application update, as described in :ref:`sm_app_update_activation`.
 
 Application update with DFU over UART
 =====================================
 
-#. Verify the current application version:
+.. tabs::
 
-   .. code-block:: none
+   .. group-tab:: v2.0.0 to v2.0.1
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+      #. Verify the current application version:
 
-#. Send the :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=0``, ``AT#XDFUWRITE=0``, and ``AT#XDFUAPPLY=0``).
-   See :ref:`DFU_AT_commands` for the full command sequence.
-   When you test with the DK, you can use the DFU host script instead (see :ref:`nrf91m1_update_dfu_host`).
+         .. code-block:: none
 
-#. Reset the |SM| to activate the new application.
-   For example, use the :ref:`SM_AT_XRESET` AT command or a pin reset:
+            AT#XSMVER
+            #XSMVER: "v2.0.0","3.4.1"
+            OK
 
-   .. code-block:: none
+      #. Send the :file:`serial_modem_nrf91m1_2.0.1.bin` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=0``, ``AT#XDFUWRITE=0``, and ``AT#XDFUAPPLY=0``).
+         See :ref:`DFU_AT_commands` for the full command sequence.
+         When you test with the DK, you can use the DFU host script instead (see :ref:`nrf91m1_update_dfu_host`).
 
-      AT#XRESET
-      OK
-      Ready
+      #. Reset the |SM| to activate the new application.
+         For example, use the :ref:`SM_AT_XRESET` AT command or a pin reset:
 
-#. Verify that the update succeeded.
-   The custom version text ``FOTA-TEST`` is visible in the response.
+         .. code-block:: none
 
-   .. code-block:: none
+            AT#XRESET
+            OK
+            Ready
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1","FOTA-TEST"
-      OK
+      #. Verify that the update succeeded:
 
-#. Repeat steps 2 and 3 with the :file:`serial_modem_nrf91m1_2.0.0.bin` image to update back.
+         .. code-block:: none
 
-#. Verify that the update succeeded.
-   The custom version text is no longer present in the response.
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
 
-   .. code-block:: none
+   .. group-tab:: v2.0.1 to v2.0.1 FOTA-TEST and back
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+      #. Verify the current application version:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
+
+      #. Send the :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=0``, ``AT#XDFUWRITE=0``, and ``AT#XDFUAPPLY=0``).
+         See :ref:`DFU_AT_commands` for the full command sequence.
+         When you test with the DK, you can use the DFU host script instead (see :ref:`nrf91m1_update_dfu_host`).
+
+      #. Reset the |SM| to activate the new application.
+         For example, use the :ref:`SM_AT_XRESET` AT command or a pin reset:
+
+         .. code-block:: none
+
+            AT#XRESET
+            OK
+            Ready
+
+      #. Verify that the update succeeded.
+         The customer version text ``FOTA-TEST`` is visible in the response.
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3","FOTA-TEST"
+            OK
+
+      #. Repeat steps 2 and 3 with the :file:`serial_modem_nrf91m1_2.0.1.bin` image to update back.
+
+      #. Verify that the update succeeded.
+         The customer version text is no longer present in the response.
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
 
 Application update with FOTA from an HTTP server
 ================================================
 
-#. Verify the current application version:
+.. tabs::
 
-   .. code-block:: none
+   .. group-tab:: v2.0.0 to v2.0.1
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+      #. Verify the current application version:
 
-#. Upload the :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin` image to your HTTP(S) server.
-   For HTTPS, provision the server certificate to the |SM| and note its security tag.
+         .. code-block:: none
 
-#. Download the image using ``AT#XFOTA=1``.
-   Wait for the ``#XFOTA: 4,0`` notification, which indicates that the image is downloaded and waiting for activation.
+            AT#XSMVER
+            #XSMVER: "v2.0.0","3.4.1"
+            OK
 
-   .. code-block:: none
+      #. Upload the :file:`serial_modem_nrf91m1_2.0.1.bin` image to your HTTP(S) server.
+         For HTTPS, provision the server certificate to the |SM| and note its security tag.
 
-      AT+CFUN=1
-      OK
+      #. Download the image using ``AT#XFOTA=1``.
+         Wait for the ``#XFOTA: 4,0`` notification, which indicates that the image is downloaded and waiting for activation.
 
-      AT#XFOTA=1,"https://remote.host/fota/serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin",42
-      OK
-      #XFOTA: 1,0,0
-      ...
-      #XFOTA: 4,0
+         .. code-block:: none
 
-#. Set the modem to minimal function mode before the reset:
+            AT+CFUN=1
+            OK
 
-   .. code-block:: none
+            AT#XFOTA=1,"https://remote.host/fota/serial_modem_nrf91m1_2.0.1.bin",42
+            OK
+            #XFOTA: 1,0,0
+            ...
+            #XFOTA: 4,0
 
-      AT+CFUN=0
-      OK
+      #. Set the modem to minimal function mode before the reset:
 
-#. Reset the |SM| and verify that the custom version text ``FOTA-TEST`` is visible in the response:
+         .. code-block:: none
 
-   .. code-block:: none
+            AT+CFUN=0
+            OK
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1","FOTA-TEST"
-      OK
+      #. Reset the |SM| and verify that the update succeeded:
 
-#. Repeat steps 2 to 5 with the :file:`serial_modem_nrf91m1_2.0.0.bin` image to update back.
+         .. code-block:: none
 
-#. Verify that the custom version text is no longer present in the response:
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
 
-   .. code-block:: none
+   .. group-tab:: v2.0.1 to v2.0.1 FOTA-TEST and back
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+      #. Verify the current application version:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
+
+      #. Upload the :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin` image to your HTTP(S) server.
+         For HTTPS, provision the server certificate to the |SM| and note its security tag.
+
+      #. Download the image using ``AT#XFOTA=1``.
+         Wait for the ``#XFOTA: 4,0`` notification, which indicates that the image is downloaded and waiting for activation.
+
+         .. code-block:: none
+
+            AT+CFUN=1
+            OK
+
+            AT#XFOTA=1,"https://remote.host/fota/serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin",42
+            OK
+            #XFOTA: 1,0,0
+            ...
+            #XFOTA: 4,0
+
+      #. Set the modem to minimal function mode before the reset:
+
+         .. code-block:: none
+
+            AT+CFUN=0
+            OK
+
+      #. Reset the |SM| and verify that the customer version text ``FOTA-TEST`` is visible in the response:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3","FOTA-TEST"
+            OK
+
+      #. Repeat steps 2 to 5 with the :file:`serial_modem_nrf91m1_2.0.1.bin` image to update back.
+
+      #. Verify that the customer version text is no longer present in the response:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
 
 See :ref:`SM_AT_FOTA` for the full description of the command and its notifications.
 
@@ -330,86 +429,153 @@ Application update with nRF Cloud FOTA
 Before you use nRF Cloud FOTA, you must provision and claim the device in nRF Cloud.
 See :ref:`SM_AT_PROVISIONING` for the provisioning AT commands and the claiming procedure.
 
-.. note::
-   nRF Cloud shows the application version of the device as ``2.0.0+0``, and you must name the release with this version.
-   The ``+0`` part is not used in the version check when updating the application, and ``AT#XSMVER`` does not show it.
-   In this example procedure, both application images have the version ``2.0.0+0``, so nRF Cloud does not offer the release by default.
-   The **Repeatedly Return Latest Release** setting of the cohort makes nRF Cloud offer it anyway.
-   This setting should only be used for development and testing purposes. On a real firmware update the version number is increased, for example ``2.0.1+0``.
+nRF Cloud shows the application version of the device as, for example, ``2.0.0+0``, and you must name the release with the version of the image.
+The ``+0`` part is not used in the version check when updating the application, and ``AT#XSMVER`` does not show it.
 
-#. In the application firmware project, make sure that the hardware version ``nrf9151dk`` exists in the project settings (**Project Settings** > **Hardware**).
-   If it does not exist, create it.
+.. tabs::
 
-#. Create a cohort for the device and assign the device to it.
-   Do not use the default cohort, because the next step changes the behavior of the whole cohort.
+   .. group-tab:: v2.0.0 to v2.0.1
 
-#. In the settings of the cohort, turn on **Repeatedly Return Latest Release**.
-   The setting makes nRF Cloud offer the latest release even if the device already runs it.
-   Use it only for cohorts that are used for testing.
+      #. In the application firmware project, make sure that the hardware version ``nrf9151dk`` exists in the project settings (**Project Settings** > **Hardware**).
+         If it does not exist, create it.
 
-#. Create a full release in the application firmware project with the version ``2.0.0+0``, and add an OTA payload to it with the following values:
+      #. Create a cohort for the device and assign the device to it.
 
-   * Hardware version: ``nrf9151dk``
-   * Software type: ``app``
-   * File: :file:`serial_modem_nrf91m1_2.0.0-FOTA-TEST.bin`
+      #. Create a full release in the application firmware project with the version ``2.0.1+0``, and add an OTA payload to it with the following values:
 
-#. Create an activation for the release.
-   Select the cohort that you created.
-   See `nRF Cloud over-the-air updates`_ for more information.
+         * Hardware version: ``nrf9151dk``
+         * Software type: ``app``
+         * File: :file:`serial_modem_nrf91m1_2.0.1.bin`
 
-#. Verify the current application version:
+      #. Create an activation for the release.
+         Select the cohort that you created.
+         See `nRF Cloud over-the-air updates`_ for more information.
 
-   .. code-block:: none
+      #. Verify the current application version:
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+         .. code-block:: none
 
-#. Check that the update is available, then download it:
+            AT#XSMVER
+            #XSMVER: "v2.0.0","3.4.1"
+            OK
 
-   .. code-block:: none
+      #. Check that the update is available, then download it:
 
-      AT+CFUN=1
-      OK
+         .. code-block:: none
 
-      AT#XNRFCLOUDFOTA=4
-      OK
-      #XNRFCLOUDFOTA: 0,0,1
+            AT+CFUN=1
+            OK
 
-      AT#XNRFCLOUDFOTA=1
-      OK
-      ...
-      #XNRFCLOUDFOTA: 4,0
+            AT#XNRFCLOUDFOTA=4
+            OK
+            #XNRFCLOUDFOTA: 0,0,1
 
-#. Set the modem to minimal function mode before the reset:
+            AT#XNRFCLOUDFOTA=1
+            OK
+            ...
+            #XNRFCLOUDFOTA: 4,0
 
-   .. code-block:: none
+      #. Set the modem to minimal function mode before the reset:
 
-      AT+CFUN=0
-      OK
+         .. code-block:: none
 
-#. Reset the |SM| and verify that the custom version text ``FOTA-TEST`` is visible in the response:
+            AT+CFUN=0
+            OK
 
-   .. code-block:: none
+      #. Reset the |SM| and verify that the update succeeded:
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1","FOTA-TEST"
-      OK
+         .. code-block:: none
 
-#. Delete the OTA payload from the release, and add an OTA payload with the hardware version ``nrf9151dk``, the software type ``app``, and the :file:`serial_modem_nrf91m1_2.0.0.bin` file to the same release.
-   The release and its activation stay the same.
-   Then repeat steps 7 and 8, and reset the |SM|.
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
 
-#. Verify that the custom version text is no longer present in the response:
+   .. group-tab:: v2.0.1 to v2.0.1 FOTA-TEST and back
 
-   .. code-block:: none
+      .. note::
+         In this example procedure, both application images have the version ``2.0.1+0``, so nRF Cloud does not offer the release by default.
+         The **Repeatedly Return Latest Release** setting of the cohort makes nRF Cloud offer it anyway.
+         This setting should only be used for development and testing purposes.
+         On a real firmware update the version number is increased.
 
-      AT#XSMVER
-      #XSMVER: "v2.0.0","3.4.1"
-      OK
+      #. In the application firmware project, make sure that the hardware version ``nrf9151dk`` exists in the project settings (**Project Settings** > **Hardware**).
+         If it does not exist, create it.
 
-#. Abort the activation of the release for the cohort and delete the OTA payload.
-   Turn off **Repeatedly Return Latest Release** for the cohort.
+      #. Create a cohort for the device and assign the device to it.
+         Do not use the default cohort, because the next step changes the behavior of the whole cohort.
+
+      #. In the settings of the cohort, turn on **Repeatedly Return Latest Release**.
+         The setting makes nRF Cloud offer the latest release even if the device already runs it.
+         Use it only for cohorts that are used for testing.
+
+      #. Create a full release in the application firmware project with the version ``2.0.1+0``, and add an OTA payload to it with the following values:
+
+         * Hardware version: ``nrf9151dk``
+         * Software type: ``app``
+         * File: :file:`serial_modem_nrf91m1_2.0.1-FOTA-TEST.bin`
+
+      #. Create an activation for the release.
+         Select the cohort that you created.
+         See `nRF Cloud over-the-air updates`_ for more information.
+
+      #. Verify the current application version:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
+
+      #. Check that the update is available, then download it:
+
+         .. code-block:: none
+
+            AT+CFUN=1
+            OK
+
+            AT#XNRFCLOUDFOTA=4
+            OK
+            #XNRFCLOUD: 1,0
+            #XNRFCLOUDFOTA: 0,0,1
+
+            AT#XNRFCLOUDFOTA=1
+            OK
+            ...
+            #XNRFCLOUDFOTA: 4,0
+
+      #. Disconnect from nRF Cloud, and set the modem to minimal function mode before the reset:
+
+         .. code-block:: none
+
+            AT#XNRFCLOUD=0
+            OK
+            #XNRFCLOUD: 0,0
+
+            AT+CFUN=0
+            OK
+
+      #. Reset the |SM| and verify that the customer version text ``FOTA-TEST`` is visible in the response:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3","FOTA-TEST"
+            OK
+
+      #. Delete the OTA payload from the release, and add an OTA payload with the hardware version ``nrf9151dk``, the software type ``app``, and the :file:`serial_modem_nrf91m1_2.0.1.bin` file to the same release.
+         The release and its activation stay the same.
+         Then repeat steps 7 and 8, and reset the |SM|.
+
+      #. Verify that the customer version text is no longer present in the response:
+
+         .. code-block:: none
+
+            AT#XSMVER
+            #XSMVER: "v2.0.1","3.4.3"
+            OK
+
+      #. Abort the activation of the release for the cohort and delete the OTA payload.
+         Turn off **Repeatedly Return Latest Release** for the cohort.
 
 See :ref:`SM_AT_NRFCLOUDFOTA` for the full description of the command and its notifications.
 
@@ -598,6 +764,7 @@ For more information about the component payloads, see `nRF Cloud multi-componen
 
       AT#XNRFCLOUDFOTA=6
       OK
+      #XNRFCLOUD: 1,0
       #XNRFCLOUDFOTA: 0,0,1
 
       AT#XNRFCLOUDFOTA=2
@@ -605,20 +772,18 @@ For more information about the component payloads, see `nRF Cloud multi-componen
       ...
       #XNRFCLOUDFOTA: 4,0
 
-#. Set the modem to minimal function mode before the reset:
+#. Disconnect from nRF Cloud, and set the modem to minimal function mode before the reset:
 
    .. code-block:: none
+
+      AT#XNRFCLOUD=0
+      OK
+      #XNRFCLOUD: 0,0
 
       AT+CFUN=0
       OK
 
 #. To activate the new modem firmware, reset the |SM|, or reset only the modem with the :ref:`SM_AT_XMODEMRESET` AT command.
-
-   .. note::
-      ``AT#XNRFCLOUDFOTA`` does not automatically reconnect the CoAP session to nRF Cloud after ``AT+CFUN=0``.
-      A reset of the |SM| clears the session, but ``AT#XMODEMRESET`` does not.
-      If you reset only the modem, connect to nRF Cloud again with ``AT#XNRFCLOUD=1`` after ``AT+CFUN=1`` before you poll for the next update.
-      This will be addressed in a later release.
 
 #. Verify that the modem runs the ``2.0.4-FOTA-TEST`` firmware:
 
@@ -713,12 +878,12 @@ For this reason, the |SM| needs an MCUboot image built for the inactive slot, an
 The number of MCUboot updates is limited by the number of available monotonic counter slots, which is 40.
 Before you deploy MCUboot updates in production, see :ref:`sm_mcuboot_update_risks` for the risks and the recommended testing and rollout.
 
-The following procedures update MCUboot from version 1 to version 2.
-The MCUboot images in this document are provided for testing the MCUboot update.
-MCUboot version 2 has the same functionality as version 1.
+The following procedures update MCUboot from version 1 to version 3.
+The MCUboot images in this document update MCUboot to a version that is on par with the |NCS| v3.4.3 release.
+The update to MCUboot version 3 can be done in development or as a real field update.
 The |SM| always runs MCUboot version 1 from slot ``s0``, so the first update goes to slot ``s1``.
 Always verify the active slot before you send an image, because the image must be built for the inactive slot.
-The image for slot ``s0`` is :file:`mcuboot_nrf91m1_s0_v2-FOTA-TEST.bin`, and the image for slot ``s1`` is :file:`mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin`.
+The image for slot ``s0`` is :file:`mcuboot_nrf91m1_s0_v3.bin`, and the image for slot ``s1`` is :file:`mcuboot_nrf91m1_s1_v3.bin`.
 
 The ``AT#XBOOTINFO`` command (see :ref:`SM_AT_XBOOTINFO`) returns the following information:
 
@@ -740,20 +905,23 @@ MCUboot update with DFU over UART
       #XBOOTINFO: 0
       OK
 
-   MCUboot version 1 runs from slot ``s0``, so the inactive slot is ``s1``.
+   MCUboot version 1 always runs from slot ``s0``, so the inactive slot is ``s1``.
+   If MCUboot has been updated before, the inactive slot can be ``s0`` as well.
+   Use the image for the inactive slot, which is ``s1`` in the example output.
 
-#. Send the :file:`mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=3``, ``AT#XDFUWRITE=3``, and ``AT#XDFUAPPLY=3``).
+#. Send the :file:`mcuboot_nrf91m1_s1_v3.bin` image to the |SM| using the DFU AT commands (``AT#XDFUINIT=3``, ``AT#XDFUWRITE=3``, and ``AT#XDFUAPPLY=3``).
    See :ref:`DFU_AT_commands` for the full command sequence.
    When you test with the DK, you can use the DFU host script instead (see :ref:`nrf91m1_update_dfu_host`).
 
 #. Reset the |SM|.
 
-#. Verify that MCUboot version 2 runs from slot ``s1``:
+#. Verify that MCUboot version 3 runs from the slot that was inactive before the update.
+   In the example output, it runs from slot ``s1``:
 
    .. code-block:: none
 
       AT#XBOOTINFO=0
-      #XBOOTINFO: 2
+      #XBOOTINFO: 3
       OK
 
       AT#XBOOTINFO=1
@@ -775,9 +943,11 @@ MCUboot update with FOTA from an HTTP server
       #XBOOTINFO: 0
       OK
 
-   MCUboot version 1 runs from slot ``s0``, so the inactive slot is ``s1``.
+   MCUboot version 1 always runs from slot ``s0``, so the inactive slot is ``s1``.
+   If MCUboot has been updated before, the inactive slot can be ``s0`` as well.
+   Use the image for the inactive slot, which is ``s1`` in the example output.
 
-#. Upload the :file:`mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin` image to your HTTP(S) server.
+#. Upload the :file:`mcuboot_nrf91m1_s1_v3.bin` image to your HTTP(S) server.
    For HTTPS, provision the server certificate to the |SM| and note its security tag.
 
 #. Download the image using ``AT#XFOTA=5``.
@@ -788,7 +958,7 @@ MCUboot update with FOTA from an HTTP server
       AT+CFUN=1
       OK
 
-      AT#XFOTA=5,"https://remote.host/fota/mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin",42
+      AT#XFOTA=5,"https://remote.host/fota/mcuboot_nrf91m1_s1_v3.bin",42
       OK
       #XFOTA: 1,0,0
       ...
@@ -803,12 +973,13 @@ MCUboot update with FOTA from an HTTP server
 
 #. Reset the |SM|.
 
-#. Verify that MCUboot version 2 runs from slot ``s1``:
+#. Verify that MCUboot version 3 runs from the slot that was inactive before the update.
+   In the example output, it runs from slot ``s1``:
 
    .. code-block:: none
 
       AT#XBOOTINFO=0
-      #XBOOTINFO: 2
+      #XBOOTINFO: 3
       OK
 
       AT#XBOOTINFO=1
@@ -858,19 +1029,30 @@ For more information about the component payloads, see `nRF Cloud multi-componen
       #XBOOTINFO: 0
       OK
 
-   MCUboot version 1 runs from slot ``s0``, so the inactive slot is ``s1``, and the software type is ``mcuboot-s1``.
+   MCUboot version 1 always runs from slot ``s0``, so the inactive slot is ``s1``, and the software type is ``mcuboot-s1``.
+   If MCUboot has been updated before, the inactive slot can be ``s0`` as well, and the software type is ``mcuboot-s0``.
 
 #. Create a full release in the application firmware project with the version ``2.0.1+0``, or use the existing release that has this version.
 
-#. Add an OTA payload to the release.
+#. Add two OTA payloads to the release, one for each slot, so that the release works regardless of which slot is active.
    In the **Add OTA payload** dialog, first enter the hardware version, which enables the **Component** tab.
-   Then select the **Component** tab, and use the following values:
+   Then select the **Component** tab, and use the following values for the slot ``s1`` payload:
 
    * **Hardware version**: ``nrf9151dk``
    * **Software type**: ``mcuboot-s1``
-   * **Component version**: ``2``
+   * **Component version**: ``3``
    * **Delta base version**: Leave empty
-   * **File**: :file:`mcuboot_nrf91m1_s1_v2-FOTA-TEST.bin`
+   * **File**: :file:`mcuboot_nrf91m1_s1_v3.bin`
+
+   Add the payload for slot ``s0`` in the same way, with the following values:
+
+   * **Hardware version**: ``nrf9151dk``
+   * **Software type**: ``mcuboot-s0``
+   * **Component version**: ``3``
+   * **Delta base version**: Leave empty
+   * **File**: :file:`mcuboot_nrf91m1_s0_v3.bin`
+
+   The |SM| checks only the payload with the software type of its inactive slot, which you checked earlier with ``AT#XBOOTINFO=1``.
 
 #. Create an activation for the release, or make sure that the existing activation is active.
    Select the cohort that you created, or the default cohort.
@@ -885,6 +1067,7 @@ For more information about the component payloads, see `nRF Cloud multi-componen
 
       AT#XNRFCLOUDFOTA=7
       OK
+      #XNRFCLOUD: 1,0
       #XNRFCLOUDFOTA: 0,0,1
 
       AT#XNRFCLOUDFOTA=3
@@ -892,57 +1075,69 @@ For more information about the component payloads, see `nRF Cloud multi-componen
       ...
       #XNRFCLOUDFOTA: 4,0
 
-#. Set the modem to minimal function mode before the reset:
+#. Disconnect from nRF Cloud, and set the modem to minimal function mode before the reset:
 
    .. code-block:: none
+
+      AT#XNRFCLOUD=0
+      OK
+      #XNRFCLOUD: 0,0
 
       AT+CFUN=0
       OK
 
 #. Reset the |SM|.
 
-#. Verify that MCUboot version 2 runs from slot ``s1``:
+#. Verify that MCUboot version 3 runs from the slot that was inactive before the update.
+   In the example output, it runs from slot ``s1``:
 
    .. code-block:: none
 
       AT#XBOOTINFO=0
-      #XBOOTINFO: 2
+      #XBOOTINFO: 3
       OK
 
       AT#XBOOTINFO=1
       #XBOOTINFO: 1
       OK
 
-#. Optional: delete the payload from the release, or abort the activation of the release for the cohort.
-   nRF Cloud does not offer the payload to the device again, because the device already runs MCUboot version 2.
+#. Optional: delete the payloads from the release, or abort the activation of the release for the cohort.
+   nRF Cloud does not offer the payloads to the device again, because the device already runs MCUboot version 3.
 
 Updating the same version to slot s0 (optional)
 ===============================================
 
 This procedure is optional and mainly provided for testing.
-When the |SM| runs MCUboot version 2 from slot ``s1``, you can update the same version to slot ``s0``.
+When the |SM| runs MCUboot version 3 from slot ``s1``, you can update the same version to slot ``s0``.
 You can use this to test the update to slot ``s0`` with the images in this document.
 
-#. Verify that MCUboot version 2 runs from slot ``s1``:
+#. Verify that MCUboot version 3 runs from slot ``s1``:
 
    .. code-block:: none
 
       AT#XBOOTINFO=0
-      #XBOOTINFO: 2
+      #XBOOTINFO: 3
       OK
 
       AT#XBOOTINFO=1
       #XBOOTINFO: 1
       OK
 
-#. Send ``mcuboot_nrf91m1_s0_v2-FOTA-TEST.bin``, the MCUboot version 2 image for slot ``s0``, to the |SM| in the same way as in the previous procedures.
+#. Send ``mcuboot_nrf91m1_s0_v3.bin``, the MCUboot version 3 image for slot ``s0``, to the |SM| in the same way as in the previous procedures.
 
    |badge_nrf91m1_v2_0_1|
 
    With nRF Cloud FOTA, nRF Cloud does not offer a component version that the device already runs.
    To make nRF Cloud offer it, turn on **Repeatedly Return Latest Release** in the settings of the cohort.
-   Then, add an OTA payload with the software type ``mcuboot-s0``, the component version ``2``, and the :file:`mcuboot_nrf91m1_s0_v2-FOTA-TEST.bin` file to the release, and update with ``AT#XNRFCLOUDFOTA=3``.
+   Then, make sure that the release has the OTA payload with the software type ``mcuboot-s0``, the component version ``3``, and the :file:`mcuboot_nrf91m1_s0_v3.bin` file, and update with ``AT#XNRFCLOUDFOTA=3``.
    Use the setting only for cohorts that are used for testing, and turn it off after the test.
+
+#. Close the nRF Cloud connection with ``AT#XNRFCLOUD=0`` if it is open, and set the modem to minimal function mode before the reset:
+
+   .. code-block:: none
+
+      AT+CFUN=0
+      OK
 
 #. Reset the |SM|.
 
@@ -952,12 +1147,12 @@ You can use this to test the update to slot ``s0`` with the images in this docum
       In this procedure, the update has still succeeded.
       Verify the result with the ``AT#XBOOTINFO`` command, as in the next step.
 
-#. Verify that MCUboot version 2 runs from slot ``s0``:
+#. Verify that MCUboot version 3 runs from slot ``s0``:
 
    .. code-block:: none
 
       AT#XBOOTINFO=0
-      #XBOOTINFO: 2
+      #XBOOTINFO: 3
       OK
 
       AT#XBOOTINFO=1
