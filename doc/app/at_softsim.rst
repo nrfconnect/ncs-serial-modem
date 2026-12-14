@@ -15,6 +15,11 @@ This page describes the AT commands for SoftSIM, which uses the `Onomondo SoftSI
 The SoftSIM replaces the physical SIM card with a SIM implementation that runs on the application core.
 The SIM profile is stored in a dedicated flash partition, and the SIM keys are stored in the TF-M Internal Trusted Storage.
 
+.. note::
+   The SoftSIM module configures the modem to use the software SIM slot with the ``AT%CSUS=2`` command at startup, and ``AT+CFUN=0`` saves this selection to the modem's non-volatile memory (NVM).
+   Erasing or reprogramming the application core (even with ``--recover``) does not reset the modem NVM.
+   If you later program firmware without SoftSIM support, run ``AT%CSUS=0`` (while the modem is in minimal function mode, ``AT+CFUN=0``) followed by ``AT+CFUN=0`` to switch the modem back to the physical SIM card.
+
 .. rubric:: Enabling the SoftSIM module
 
 The SoftSIM module is an optional project in the west manifest.
