@@ -24,7 +24,7 @@ For functional changes, see the :ref:`sm_release_notes_nrf91m1`.
    +--------------+----------+----------------------------------------------------------------+
    | Date         | Version  | Description                                                    |
    +==============+==========+================================================================+
-   |              | 1.x      | Major update.                                                  |
+   | 17-Dec-2026  | 1.1      | Major update.                                                  |
    |              |          |                                                                |
    |              |          | - A number of updates and fixes throughout the document.       |
    |              |          | - Several new guidelines on topics such as UART configuration, |
