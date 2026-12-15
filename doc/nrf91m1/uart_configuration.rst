@@ -226,6 +226,13 @@ To test the nRF91M1 application firmware on the :doc:`nrf9151dk <zephyr:boards/n
      You can change the **DTR** signal in the `Board Configurator app`_ when the board controller firmware is version 1.2.2 or later.
    * If you did not run the `Quick Start app`_ for the board, connect **P0.31** (DTR) to **GND** using a jumper wire.
 
+#. In the `Board Configurator app`_, set the hardware flow control (HWFC) lines of the virtual COM ports:
+
+   * Enable :guilabel:`VCOM0 HWFC autodetect lines`, because UART0 uses hardware flow control.
+     This is the default on new DKs.
+   * Disable :guilabel:`VCOM1 HWFC autodetect lines`, because UART1 does not use hardware flow control.
+     This is not the default on new DKs.
+
 #. Open a serial terminal on VCOM0 using the settings listed in :ref:`nrf91m1_uart_dk_pc_host`.
 #. Press the **RESET** button on the board and wait for the ``Ready`` message.
 #. Send ``AT``.
