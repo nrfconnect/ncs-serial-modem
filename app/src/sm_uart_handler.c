@@ -288,11 +288,10 @@ static int tx_start(void)
 		return -EAGAIN;
 	}
 
-	len = ring_buf_get_claim(&tx_buf, &buf, ring_buf_capacity_get(&tx_buf));
+	len = ring_buf_get_ptr(&tx_buf, &buf, 0);
 	err = uart_tx(sm_uart_dev, buf, len, SYS_FOREVER_US);
 	if (err) {
 		LOG_ERR("UART TX error: %d", err);
-		ring_buf_get_finish(&tx_buf, 0);
 		return err;
 	}
 
@@ -333,11 +332,7 @@ static void uart_callback(const struct device *dev, struct uart_event *evt, void
 	switch (evt->type) {
 	case UART_TX_DONE:
 	case UART_TX_ABORTED:
-		err = ring_buf_get_finish(&tx_buf, evt->data.tx.len);
-		if (err) {
-			LOG_ERR("UART_TX_%s failed: %d",
-				(evt->type == UART_TX_DONE) ? "DONE" : "ABORTED", err);
-		}
+		ring_buf_consume(&tx_buf, evt->data.tx.len);
 		if (ring_buf_is_empty(&tx_buf) ||
 		    (evt->type == UART_TX_ABORTED &&
 		     !atomic_test_bit(&uart_state, SM_UART_STATE_TX_ENABLED_BIT))) {
@@ -407,10 +402,7 @@ void sm_uart_tx_flush(void)
 {
 	k_timepoint_t timeout = sys_timepoint_calc(K_SECONDS(5));
 
-	/* Note: ring_buf_is_empty() returns true, even if ring_buf_get_finish()
-	 * has not been called yet, so compare the free space instead.
-	 */
-	while ((ring_buf_space_get(&tx_buf) != ring_buf_capacity_get(&tx_buf))
+	while (!ring_buf_is_empty(&tx_buf)
 	       && atomic_test_bit(&uart_state, SM_UART_STATE_TX_ENABLED_BIT)) {
 		sm_wait_for_pipe_event(&sm_pipe.pipe, Z_PIPE_TRANSMIT_IDLE_BIT);
 

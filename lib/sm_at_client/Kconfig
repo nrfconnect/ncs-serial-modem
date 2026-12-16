@@ -9,7 +9,6 @@ menuconfig SM_AT_CLIENT
 	depends on SERIAL
 	select EXPERIMENTAL
 	select UART_ASYNC_API
-	select RING_BUFFER
 	select UART_USE_RUNTIME_CONFIGURE
 	select GPIO_GET_CONFIG
 	select PM_DEVICE

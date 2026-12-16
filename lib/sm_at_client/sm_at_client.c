@@ -356,11 +356,10 @@ static int tx_start(void)
 		return -EAGAIN;
 	}
 
-	len = ring_buf_get_claim(&tx_buf, &buf, ring_buf_capacity_get(&tx_buf));
+	len = ring_buf_get_ptr(&tx_buf, &buf, 0);
 	err = uart_tx(uart_dev, buf, len, UART_TX_TIMEOUT_US);
 	if (err) {
 		LOG_ERR("UART TX error: %d", err);
-		ring_buf_get_finish(&tx_buf, 0);
 		return err;
 	}
 
@@ -470,10 +469,7 @@ static void uart_callback(const struct device*, struct uart_event *evt, void*)
 
 	switch (evt->type) {
 	case UART_TX_DONE:
-		err = ring_buf_get_finish(&tx_buf, evt->data.tx.len);
-		if (err) {
-			LOG_ERR("UART_TX_%s, ring_buf_get_finish: %d", "DONE", err);
-		}
+		ring_buf_consume(&tx_buf, evt->data.tx.len);
 		if (ring_buf_is_empty(&tx_buf)) {
 			k_sem_give(&tx_done_sem);
 			reschedule_disable();
@@ -486,12 +482,12 @@ static void uart_callback(const struct device*, struct uart_event *evt, void*)
 		}
 		break;
 	case UART_TX_ABORTED:
-		err = ring_buf_get_finish(&tx_buf, evt->data.tx.len);
-		if (err) {
-			LOG_ERR("UART_TX_%s, ring_buf_get_finish: %d", "ABORTED", err);
-		}
+		ring_buf_consume(&tx_buf, evt->data.tx.len);
 		LOG_WRN("UART_TX_ABORTED, dropped: %d bytes", ring_buf_size_get(&tx_buf));
-		ring_buf_reset(&tx_buf);
+		/* Drop pending data by consuming it instead of resetting the buffer, as a reset
+		 * would race with a concurrent ring_buf_put() from tx_write().
+		 */
+		ring_buf_consume(&tx_buf, ring_buf_size_get(&tx_buf));
 		k_sem_give(&tx_done_sem);
 		k_sem_reset(&at_rsp);
 		reschedule_disable();
