@@ -760,13 +760,13 @@ static void raw_send(uint8_t flags)
 	struct sm_at_host_ctx *ctx = sm_at_host_get_current();
 
 	do {
-		/* ring_buf_get_claim() might not return full size.
+		/* ring_buf_get_ptr() might not return full size.
 		 * If we have more data in the buffer, set the MORE_DATA flag.
 		 */
 		uint8_t send_flags = flags;
 
 		ret = ring_buf_size_get(&ctx->data_rb);
-		claim = ring_buf_get_claim(&ctx->data_rb, &data, CONFIG_SM_DATAMODE_BUF_SIZE);
+		claim = MIN(ring_buf_get_ptr(&ctx->data_rb, &data, 0), CONFIG_SM_DATAMODE_BUF_SIZE);
 		if (claim <= 0) {
 			break;
 		}
@@ -794,10 +794,10 @@ static void raw_send(uint8_t flags)
 			} else {
 				retry = true;
 			}
-			ring_buf_get_finish(&ctx->data_rb, ret);
+			ring_buf_consume(&ctx->data_rb, ret);
 		} else {
 			LOG_ERR("No handler, dropped %d bytes", claim);
-			ring_buf_get_finish(&ctx->data_rb, claim);
+			ring_buf_consume(&ctx->data_rb, claim);
 		}
 
 	} while (true);
@@ -2030,13 +2030,13 @@ static void send_urcs(struct sm_at_host_ctx *ctx)
 
 	while (!ring_buf_is_empty(&urc_buf)) {
 		uint8_t *p;
-		size_t len = ring_buf_get_claim(&urc_buf, &p, UINT16_MAX);
+		size_t len = MIN(ring_buf_get_ptr(&urc_buf, &p, 0), UINT16_MAX);
 		int send = sm_at_host_pipe_tx_blocking(ctx, p, len);
 
 		if (send < len) {
 			LOG_ERR("URC send failed: %d ctx=%p", send, (void *)ctx);
 		}
-		ring_buf_get_finish(&urc_buf, len);
+		ring_buf_consume(&urc_buf, len);
 	}
 }
 
