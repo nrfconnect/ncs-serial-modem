@@ -44,7 +44,8 @@ The application supports the following development kits:
    * - nRF9251 DK
      - \-
      - ``nrf9251dk``
-     - ``nrf9251dk/nrf9251/cpuapp``
+     - * ``nrf9251dk/nrf9251/cpuapp`` (revision 0.5.0, default)
+       * ``nrf9251dk@0.1.0/nrf9251/cpuapp`` (older DKs, revision 0.1.0)
      - :ref:`Experimental <nrf:software_maturity>`
 
 .. note::
