@@ -1120,7 +1120,14 @@ Set command
       The MQTT v5.0 Message Expiry Interval in seconds, as described for :ref:`SM_AT_MQTT_XMQTTPUB`.
       The default is ``0``, which sends no Message Expiry Interval.
 
-The command applies the same broker capability and packet size checks as ``#XMQTTPUB`` and uses the properties set with :ref:`SM_AT_MQTT_XMQTTPUBPROP`.
+.. only:: nrf91m1
+
+   The command applies the same broker capability and packet size checks as ``#XMQTTPUB``.
+
+.. only:: not nrf91m1
+
+   The command applies the same broker capability and packet size checks as ``#XMQTTPUB`` and uses the properties set with :ref:`SM_AT_MQTT_XMQTTPUBPROP`.
+
 The command returns ``OK`` when the MQTT library accepts the message for sending, or ``ERROR`` on failure.
 A QoS 1 publication produces a PUBACK event.
 

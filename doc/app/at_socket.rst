@@ -11,7 +11,7 @@ Socket AT commands
 This page describes socket-related AT commands.
 The application can open up to 8 sockets.
 
-For more information on the networking services, see the `Zephyr Network APIs`_.
+For more information on the networking services, see the :ref:`Zephyr Network APIs <zephyr:net_apis>`.
 
 .. note::
 
