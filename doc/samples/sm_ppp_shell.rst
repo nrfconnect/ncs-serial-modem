@@ -209,7 +209,7 @@ To run a UDP upload test:
 
    uart:~$ zperf udp upload <server-ip> <port> <duration> <packet-size> <rate>
 
-See the `zperf: Network Traffic Generator`_ for more details on using zperf.
+See the :ref:`zperf: Network Traffic Generator <zephyr:zperf>` for more details on using zperf.
 
 Send AT commands through user pipes
 ===================================
@@ -279,6 +279,6 @@ References
 
 * :ref:`sm_cellular_modem`
 * :ref:`serial_modem_app`
-* `Zephyr Networking`_
-* `Zephyr Network APIs`_
-* `Zephyr Modem modules`_
+* :ref:`Zephyr Networking <zephyr:networking>`
+* :ref:`Zephyr Network APIs <zephyr:net_apis>`
+* :doc:`Zephyr Modem modules <zephyr:services/modem/index>`
