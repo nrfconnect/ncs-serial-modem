@@ -63,15 +63,6 @@
 .. _`How to build an application` : https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/get_started/build_app_ncs.html#how-to-build-an-application
 .. _`Actions View`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/reference/ui_sidebar_actions.html
 
-.. ### docs.zephyrproject.org/
-
-.. _`Zephyr Networking`: https://docs.zephyrproject.org/latest/connectivity/networking/index.html
-.. _`Zephyr Network APIs`: https://docs.zephyrproject.org/latest/connectivity/networking/api/apis.html
-.. _`Zephyr Modem modules`: https://docs.zephyrproject.org/latest/services/modem/index.html
-.. _`zperf: Network Traffic Generator`: https://docs.zephyrproject.org/latest/connectivity/networking/api/zperf.html
-.. _`Zephyr CMUX Power Saving`: https://docs.zephyrproject.org/latest/services/modem/index.html#cmux-power-saving
-.. _`Zephyr application VERSION`: https://docs.zephyrproject.org/latest/build/version/index.html#app-version-details
-
 .. ### github.com
 
 .. _`github_release`: https://github.com/nrfconnect/ncs-serial-modem/releases
@@ -89,7 +80,7 @@
 .. _`Serial Modem PPP Zephyr host`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/main/app/sm_cellular_modem.html#use-case-zephyr-host
 .. _`nRF91M1 AT Commands Reference Guide`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/index_nrf91m1.html
 .. _`nRF91M1 UART configuration`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html
-.. _`Run the application firmware on the nRF9151 DK or nRF9151 SMA DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#run-the-application-firmware-on-the-nrf9151-dk
+.. _`Run the application firmware on the nRF9151 DK or nRF9151 SMA DK`: https://nrfconnectdocs.nordicsemi.com/addons/addon-nrf91m1/nrf91m1/uart_configuration.html#nrf91m1-uart-nrf9151dk
 
 .. _`DevZone`: https://devzone.nordicsemi.com/
 
