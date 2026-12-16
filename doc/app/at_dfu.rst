@@ -328,12 +328,14 @@ The following example shows a complete application firmware update:
 
 .. code-block:: none
 
-   // Note the current application version (major.minor.patch from app/VERSION)
+   // Note the current application version (major.minor.patch from
+   // app/VERSION)
    AT#XSMVER
    #XSMVER: "v1.99.0-7-gdf00f46-dirty","3.3.0-rc1"
    OK
 
-   // Initialize DFU for application firmware (total size 123456 bytes)
+   // Initialize DFU for application firmware (total size 123456
+   // bytes)
    AT#XDFUINIT=0,123456
    OK
 
@@ -494,7 +496,9 @@ The full modem update consists of two phases:
    #XDFU: 2,2,0
 
    // Phase 2: Write firmware segments
-   // Warning: Data is programmed to modem flash in 8 kB blocks. A failure after the first block is programmed leaves the modem unusable until the update is completed successfully.
+   // Warning: Data is programmed to modem flash in 8 kB blocks. A
+   // failure after the first block is programmed leaves the modem
+   // unusable until the update is completed successfully.
    AT#XDFUWRITE=2,0,4096
    OK
    // 4096 bytes of firmware data
@@ -546,7 +550,9 @@ The following example shows a complete MCUboot firmware update:
    // - Slot 0: signed_by_mcuboot_and_b0_mcuboot.bin
    // - Slot 1: signed_by_mcuboot_and_b0_s1_image.bin
 
-   // In this example, the device is currently running slot 0, so the host should download the signed image for slot 1, which is signed_by_mcuboot_and_b0_s1_image.bin.
+   // In this example, the device is currently running slot 0, so the
+   // host should download the signed image for slot 1, which is
+   // signed_by_mcuboot_and_b0_s1_image.bin.
 
    // Note the current monotonic counter value for MCUboot
    AT#XBOOTINFO=0
