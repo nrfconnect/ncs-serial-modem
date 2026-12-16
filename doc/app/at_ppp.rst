@@ -260,7 +260,8 @@ PPP with non-default PDN connection:
 ::
 
   // Exemplary PDN connection creation.
-  // Note: APN depends on operator and additional APNs may not be supported by the operator.
+  // Note: APN depends on operator and additional APNs may not be
+  // supported by the operator.
   AT+CGDCONT=1,"IP","internet2"
 
   OK
@@ -277,7 +278,8 @@ PPP with non-default PDN connection:
   // Activate the created PDN connection.
   AT+CGACT=1,1
 
-  // PPP is automatically started when the PDN connection set for PPP has been activated.
+  // PPP is automatically started when the PDN connection set for PPP
+  // has been activated.
   #XPPP: 1,0,1
 
   // Peer connects to |SM|'s PPP.
@@ -293,7 +295,8 @@ This requires the PPP on the peer side to keep retrying or waiting for LCP Confi
 
   OK
 
-  // PPP is automatically stopped when the PDN connection has been deactivated.
+  // PPP is automatically stopped when the PDN connection has been
+  // deactivated.
   #XPPP: 0,0,0
 
   // Reactivate the connection.
@@ -301,7 +304,8 @@ This requires the PPP on the peer side to keep retrying or waiting for LCP Confi
 
   OK
 
-  // PPP is automatically restarted when the PDN connection has been reactivated.
+  // PPP is automatically restarted when the PDN connection has been
+  // reactivated.
   #XPPP: 1,0,0
 
   // Peer connects to |SM|'s PPP.

@@ -1512,7 +1512,8 @@ Example
 
 ::
 
-   // Start asynchronous polling for all sockets with POLLIN and POLLOUT events.
+   // Start asynchronous polling for all sockets with POLLIN and
+   // POLLOUT events.
    AT#XAPOLL=,1,5
 
    OK
@@ -1541,7 +1542,8 @@ Example
 
    #XAPOLL: 0,4
 
-   // Test server sends the data back and closes the connection. POLLIN and POLLHUP events are received.
+   // Test server sends the data back and closes the connection.
+   // POLLIN and POLLHUP events are received.
    #XAPOLL: 0,17
 
    AT#XRECV=0,0,0,1
@@ -1557,7 +1559,8 @@ Example
 
    OK
 
-   // Create a UDP socket and send network acknowledge data to another test server, which does not echo.
+   // Create a UDP socket and send network acknowledge data to another
+   // test server, which does not echo.
    AT#XSOCKET=2,2,0
 
    #XSOCKET: 0,2,17
@@ -1572,7 +1575,8 @@ Example
 
    OK
 
-   // Send data to the test server with network acknowledged send flag.
+   // Send data to the test server with network acknowledged send
+   // flag.
    AT#XSEND=0,0,8192,"no echo"
 
    #XSEND: 0,1,7
@@ -1649,7 +1653,8 @@ Example
 
    OK
 
-   // Create socket 1 to show that poll events can be configured per socket.
+   // Create socket 1 to show that poll events can be configured per
+   // socket.
    AT#XSOCKET=1,1,0
 
    #XSOCKET: 1,1,6
@@ -1661,7 +1666,8 @@ Example
 
    OK
 
-   // Create socket 2 to show that POLLIN for all sockets is still in effect.
+   // Create socket 2 to show that POLLIN for all sockets is still in
+   // effect.
    AT#XSOCKET=1,1,0
 
    #XSOCKET: 2,1,6
@@ -1794,7 +1800,8 @@ Example
 
 ::
 
-   // Enable automatic data reception in AT-command mode in binary format for all sockets.
+   // Enable automatic data reception in AT-command mode in binary
+   // format for all sockets.
    AT#XRECVCFG=,1,0
 
    OK
@@ -1822,7 +1829,8 @@ Example
    #XRECV: 0,0,4
    Test
 
-   // Enable automatic data reception in AT-command mode in hex string format for socket 0.
+   // Enable automatic data reception in AT-command mode in hex string
+   // format for socket 0.
    AT#XRECVCFG=0,1,1
 
    OK
@@ -1843,7 +1851,8 @@ Example
 
    OK
 
-   // Enter data mode and send data to the test server, which will echo it back.
+   // Enter data mode and send data to the test server, which will
+   // echo it back.
    AT#XSEND=0,2,0
 
    OK
@@ -1852,14 +1861,16 @@ Example
    +++
    #XDATAMODE: 0
 
-   // Create a new UDP socket. Data reception in AT-command mode in binary format is enabled for it.
+   // Create a new UDP socket. Data reception in AT-command mode in
+   // binary format is enabled for it.
    AT#XSOCKET=1,2,0
 
    #XSOCKET: 1,2,17
 
    OK
 
-   // Send data with unconnected UDP socket to the test server, which will echo it back with a delay.
+   // Send data with unconnected UDP socket to the test server, which
+   // will echo it back with a delay.
    AT#XSENDTO=1,0,0,"test.server.com",1235,"Delayed UDP data"
 
    #XSENDTO: 1,0,16
@@ -1873,11 +1884,13 @@ Example
 
    // Long operations during data mode.
 
-   // Exiting the data mode allows the delayed UDP data to be received.
+   // Exiting the data mode allows the delayed UDP data to be
+   // received.
    +++
    #XDATAMODE: 0
 
-   // Unconnected UDP socket automatically receives the delayed data with RECVFROM.
+   // Unconnected UDP socket automatically receives the delayed data
+   // with RECVFROM.
    #XRECVFROM: 1,0,16,"111.112.113.114",1235
    Delayed UDP data
 
@@ -2256,7 +2269,8 @@ Example
 
    OK
 
-   // Enable asynchronous polling for all the sockets with POLLIN event.
+   // Enable asynchronous polling for all the sockets with POLLIN
+   // event.
    AT#XAPOLL=,1,1
    OK
 
@@ -2275,7 +2289,8 @@ Example
 
    OK
 
-   // Once the connection is accepted, data can be received and sent with the new socket handle.
+   // Once the connection is accepted, data can be received and sent
+   // with the new socket handle.
    #XAPOLL: 1,1
 
    AT#XRECV=1,0,0,1
@@ -2295,7 +2310,8 @@ Example
    Bye from client
    OK
 
-   // Client closes the connection. POLLIN event is always received with POLLHUP, if POLLIN is enabled for polling.
+   // Client closes the connection. POLLIN event is always received
+   // with POLLHUP, if POLLIN is enabled for polling.
    #XAPOLL: 1,17
    AT#XRECV=1,0,0,1
    OK
