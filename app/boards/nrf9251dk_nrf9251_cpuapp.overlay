@@ -15,6 +15,10 @@
 &uart133 {
 	status = "okay";
 	hw-flow-control;
+	/* Without hw-flow-control, enable TIMER-based RX byte counting instead:
+	 * timer = <&timer133>;
+	 * and enable the timer: &timer133 { status = "okay"; };
+	 */
 
 	dtr_uart0: dtr-uart {
 		compatible = "nordic,dtr-uart";

@@ -28,6 +28,15 @@ LOG_MODULE_REGISTER(sm_uart_handler, CONFIG_SM_LOG_LEVEL);
 const struct device *const sm_uart_dev = DEVICE_DT_GET(DT_CHOSEN(ncs_sm_uart));
 uint32_t sm_uart_baudrate;
 
+#define SM_UART_NODE DT_PARENT(DT_CHOSEN(ncs_sm_uart))
+
+/* Without hardware flow control, a TIMER is required to count RX bytes and avoid data loss. */
+BUILD_ASSERT(DT_PROP(SM_UART_NODE, hw_flow_control) || DT_NODE_HAS_PROP(SM_UART_NODE, timer),
+	     "SM UART needs either hw-flow-control or a 'timer' property for RX byte counting");
+BUILD_ASSERT(COND_CODE_1(DT_NODE_HAS_PROP(SM_UART_NODE, timer),
+			 (DT_NODE_HAS_STATUS_OKAY(DT_PHANDLE(SM_UART_NODE, timer))), (1)),
+	     "The TIMER referenced by the SM UART 'timer' property must have status = \"okay\"");
+
 static int sm_uart_pipe_init_internal(void);
 struct rx_buf_t {
 	atomic_t ref_counter;
