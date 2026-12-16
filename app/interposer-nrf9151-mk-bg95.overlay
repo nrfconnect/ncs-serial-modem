@@ -31,9 +31,15 @@
 &uart0 {
 	status = "okay";
 	/delete-property/ hw-flow-control;
+	/* No HW flow control: use TIMER for RX byte counting to prevent data loss */
+	timer = <&timer0>;
 	pinctrl-0 = <&uart0_default_nrf9151_mk_bg95>;
 	pinctrl-1 = <&uart0_sleep_nrf9151_mk_bg95>;
 	pinctrl-names = "default", "sleep";
+};
+
+&timer0 {
+	status = "okay";
 };
 
 /* Disable external flash */

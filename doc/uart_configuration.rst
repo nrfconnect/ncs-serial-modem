@@ -132,7 +132,13 @@ The following tables shows how to connect the UART pins to the corresponding pin
       Asserting DTR drives the pin low against the internal pull-up resistor, which draws current from **VDD_GPIO** while DTR is asserted.
       For details, see :ref:`uart_pull_up_power`.
 
-      When hardware flow control is not used, remove ``hw-flow-control;`` from the ``uart2`` node and remove the ``bias-pull-up`` from the CTS pin in the overlay.
+      When hardware flow control is not used, do the following in the overlay:
+
+      * Remove ``hw-flow-control;`` from the ``uart2`` node.
+      * Remove the ``bias-pull-up`` from the CTS pin.
+      * Add ``timer = <&timer2>;`` to the ``uart2`` node and set ``status = "okay";`` for the ``timer2`` node.
+        The UART uses the TIMER to count received bytes, which improves the reliability of reception without hardware flow control.
+
       With hardware flow control disabled, the UART peripheral does not monitor the CTS pin, so |SM| transmits unconditionally.
       You do not need to connect the RTS and CTS pins to the host.
       See :ref:`uart_without_flow_control` for further considerations.
@@ -258,6 +264,7 @@ Each one assigns its own pinctrl states and points ``uart0`` at them, so the pin
       * Hardware flow control: Disabled
 
       The overlay remaps the ``uart0`` pins to match the interposer footprint and removes ``hw-flow-control``.
+      It assigns ``timer0`` to ``uart0`` for RX byte counting instead.
       DTR and RI keep the :doc:`nrf9151dk <zephyr:boards/nordic/nrf9151dk/doc/index>` board defaults.
 
       The RTS and CTS pins are still assigned in the pinctrl states but are not used for flow control, and neither needs to be connected to the host.
@@ -601,6 +608,8 @@ Operating without hardware flow control
 The approach for a custom |SM| build is the following:
 
 * **Remove** ``hw-flow-control;`` **from the UART node in the overlay** — With hardware flow control disabled, the UART peripheral does not monitor CTS and |SM| transmits unconditionally.
+* **Assign a TIMER to the UART node in the overlay** — Add a ``timer`` property that references an unused TIMER instance, for example ``timer = <&timer0>;``, and set ``status = "okay";`` for that TIMER node.
+  The UART uses the TIMER to count received bytes, which improves the reliability of reception without hardware flow control.
 * **Remove the** ``bias-pull-up`` **from the CTS pinctrl group in the overlay** — This avoids a pull resistor drawing current against any external signal.
   See :ref:`uart_pull_up_power`.
 * **RTS and CTS do not need to be connected** — Neither pin is used.
