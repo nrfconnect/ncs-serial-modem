@@ -623,7 +623,7 @@ Automatic UART power management using Zephyr's Cellular Modem driver
 
 As the |SM|'s UART interface power state is controlled by the DTR signal from the host, it is possible to automate the power management using Zephyr's cellular modem driver with Zephyr's CMUX (3GPP TS 27.010) module.
 This allows host applications to manage the UART power state automatically.
-See the `Zephyr CMUX Power Saving`_ documentation for more information.
+See the :ref:`Zephyr CMUX Power Saving <zephyr:cmux-power-saving>` documentation for more information.
 This configuration is completely done in the host.
 |SM| does not require any changes as it already follows the DTR signal state for UART power management.
 

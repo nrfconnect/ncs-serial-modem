@@ -15,7 +15,7 @@ Application - :file:`app/VERSION`
 * The ``major.minor.patchlevel`` prefix in ``AT#XSMVER`` ``<sm_version>`` (Git-describe style: ``v`` + that triplet + optional ``-N-g<hash>`` from Git).
 * The MCUboot application sign version (:kconfig:option:`CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION`, ``major.minor.patchlevel+VERSION_TWEAK``), used for application downgrade prevention during DFU.
 
-See `Zephyr application VERSION`_.
+See :ref:`Zephyr application VERSION <zephyr:app-version-details>`.
 
 DFU and ``AT#XSMVER``
 ---------------------
