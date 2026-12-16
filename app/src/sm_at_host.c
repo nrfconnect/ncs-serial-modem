@@ -760,13 +760,13 @@ static void raw_send(uint8_t flags)
 	struct sm_at_host_ctx *ctx = sm_at_host_get_current();
 
 	do {
-		/* ring_buf_get_claim() might not return full size.
+		/* ring_buf_get_ptr() might not return full size.
 		 * If we have more data in the buffer, set the MORE_DATA flag.
 		 */
 		uint8_t send_flags = flags;
 
 		ret = ring_buf_size_get(&ctx->data_rb);
-		claim = ring_buf_get_claim(&ctx->data_rb, &data, CONFIG_SM_DATAMODE_BUF_SIZE);
+		claim = MIN(ring_buf_get_ptr(&ctx->data_rb, &data, 0), CONFIG_SM_DATAMODE_BUF_SIZE);
 		if (claim <= 0) {
 			break;
 		}
@@ -794,10 +794,10 @@ static void raw_send(uint8_t flags)
 			} else {
 				retry = true;
 			}
-			ring_buf_get_finish(&ctx->data_rb, ret);
+			ring_buf_consume(&ctx->data_rb, ret);
 		} else {
 			LOG_ERR("No handler, dropped %d bytes", claim);
-			ring_buf_get_finish(&ctx->data_rb, claim);
+			ring_buf_consume(&ctx->data_rb, claim);
 		}
 
 	} while (true);
@@ -1079,16 +1079,24 @@ static int sm_at_send_internal(struct sm_at_host_ctx *ctx, const uint8_t *data, 
 			ctx = sm_at_host_get_urc_ctx();
 			if (!ctx) {
 				/* Safe to assume that already buffered URCs are outdated as well */
-				ring_buf_reset(&urc_buf);
+				K_SPINLOCK(&sm_at_host_lock) {
+					ring_buf_reset(&urc_buf);
+				}
 				LOG_DBG("No context available for URC: %s", (const char *)data);
 				return -EIO;
 			}
 			LOG_DBG("URC default pipe=%p", ctx->pipe);
-			ret = ring_buf_put(&urc_buf, data, len);
+			K_SPINLOCK(&sm_at_host_lock) {
+				ret = ring_buf_put(&urc_buf, data, len);
+				if (ret < len) {
+					/* Safe to assume that already buffered URCs are outdated
+					 * as well.
+					 */
+					ring_buf_reset(&urc_buf);
+				}
+			}
 			if (ret < len) {
 				LOG_ERR("URC buffer full, dropped %d bytes", len - ret);
-				/* Safe to assume that already buffered URCs are outdated as well */
-				ring_buf_reset(&urc_buf);
 				return -EIO;
 			}
 		} else {
@@ -2028,16 +2036,32 @@ static void send_urcs(struct sm_at_host_ctx *ctx)
 		return;
 	}
 
-	while (!ring_buf_is_empty(&urc_buf)) {
-		uint8_t *p;
-		size_t len = ring_buf_get_claim(&urc_buf, &p, UINT16_MAX);
-		int send = sm_at_host_pipe_tx_blocking(ctx, p, len);
+	/* Drains may be started from several threads. Serialize them so that the chunk buffer
+	 * stays owned until the transmission finishes and URCs are sent in order.
+	 */
+	static K_MUTEX_DEFINE(urc_drain_mutex);
+	static uint8_t urc_chunk[512];
+	size_t len;
+
+	k_mutex_lock(&urc_drain_mutex, K_FOREVER);
+
+	while (true) {
+		/* Dequeue under the lock, as producers may reset the buffer while we transmit. */
+		K_SPINLOCK(&sm_at_host_lock) {
+			len = ring_buf_get(&urc_buf, urc_chunk, sizeof(urc_chunk));
+		}
+		if (len == 0) {
+			break;
+		}
+
+		int send = sm_at_host_pipe_tx_blocking(ctx, urc_chunk, len);
 
 		if (send < len) {
 			LOG_ERR("URC send failed: %d ctx=%p", send, (void *)ctx);
 		}
-		ring_buf_get_finish(&urc_buf, len);
 	}
+
+	k_mutex_unlock(&urc_drain_mutex);
 }
 
 static void sm_at_host_work_fn(struct k_work *work)
