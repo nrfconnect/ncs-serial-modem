@@ -137,7 +137,8 @@ Example
    AT+CMUX=0
 
    OK
-   // CMUX is now started. Open the CMUX channels to continue communication.
+   // CMUX is now started.
+   // Open the CMUX channels to continue communication.
    AT+CMUX=0,0
 
    OK
@@ -240,8 +241,10 @@ Without PPP:
    AT#XCMUX
 
    OK
-   // Here, CMUX is started and communication can now happen only through it (until a reset).
-   // Open the AT channel, which is the only one, to continue exchanging AT data.
+   // Here, CMUX is started and communication can now happen only
+   // through it (until a reset).
+   // Open the AT channel, which is the only one, to continue
+   // exchanging AT data.
    AT
 
    OK
@@ -258,7 +261,8 @@ With PPP:
    AT#XCMUX=2
 
    OK
-   // Start up CMUX and open the channels. The AT channel is now at address 2.
+   // Start up CMUX and open the channels.
+   // The AT channel is now at address 2.
    AT#XCMUX?
 
    #XCMUX: 2,2
