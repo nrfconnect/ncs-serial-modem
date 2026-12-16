@@ -14,6 +14,8 @@
 /* DTR with DK */
 &uart0 {
 	status = "okay";
+	/* No HW flow control: use TIMER for RX byte counting to prevent data loss */
+	timer = <&timer0>;
 
 	dtr_uart0: dtr-uart {
 		compatible = "nordic,dtr-uart";

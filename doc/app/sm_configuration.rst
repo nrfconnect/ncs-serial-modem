@@ -406,6 +406,7 @@ The following configuration files are provided:
 
 * :file:`interposer-nrf9151-mk-bg95.overlay` - Devicetree overlay for an nRF9151 SiP on an nRF9151-MK-BG95 interposer board.
   Configures the ``uart0`` pins to match the interposer footprint and removes ``hw-flow-control``, as the interposer does not use the RTS and CTS signals for flow control.
+  Assigns ``timer0`` to ``uart0`` for RX byte counting.
   See :ref:`uart_configuration_interposer` for pin details.
 
 * :file:`interposer-nrf9151-mk-gm02s.overlay` - Devicetree overlay for an nRF9151 SiP on an nRF9151-MK-GM02S interposer board.
