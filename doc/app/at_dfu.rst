@@ -536,6 +536,16 @@ MCUboot firmware update
 
       Updates for MCUboot images are limited to 40 slots.
 
+.. only:: not nrf91m1
+
+   The default NCS image names for MCUboot are as follows:
+
+   * Slot 0 - ``signed_by_mcuboot_and_b0_mcuboot.bin``
+   * Slot 1 - ``signed_by_mcuboot_and_b0_mcuboot_s1_variant.bin``
+
+   The host must download the signed image for the inactive slot.
+   In the following example, the device is currently running slot 0, so the host downloads the signed image for slot 1, ``signed_by_mcuboot_and_b0_mcuboot_s1_variant.bin``.
+
 The following example shows a complete MCUboot firmware update:
 
 .. code-block:: none
@@ -545,14 +555,7 @@ The following example shows a complete MCUboot firmware update:
    #XBOOTINFO: 0
    OK
 
-   // Download the correct MCUboot image for the inactive slot.
-   // The default NCS image names for MCUboot are:
-   // - Slot 0: signed_by_mcuboot_and_b0_mcuboot.bin
-   // - Slot 1: signed_by_mcuboot_and_b0_s1_image.bin
-
-   // In this example, the device is currently running slot 0, so the
-   // host should download the signed image for slot 1, which is
-   // signed_by_mcuboot_and_b0_s1_image.bin.
+   // Download the signed MCUboot image for the inactive slot (slot 1)
 
    // Note the current monotonic counter value for MCUboot
    AT#XBOOTINFO=0
