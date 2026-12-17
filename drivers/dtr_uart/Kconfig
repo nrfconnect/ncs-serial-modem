@@ -9,7 +9,6 @@ config DTR_UART
 	depends on DT_HAS_NORDIC_DTR_UART_ENABLED
 	select GPIO
 	select UART_ASYNC_API
-	select RING_BUFFER
 	select PM_DEVICE
 	help
 	  Data Terminal Ready (DTR) UART implements UART API and extends UART communication

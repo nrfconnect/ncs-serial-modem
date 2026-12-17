@@ -9,7 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <zephyr/logging/log.h>
-#include <zephyr/sys_clock.h>
+#include <zephyr/sys/clock.h>
 #include <date_time.h>
 #include <nrf_modem_gnss.h>
 #include <modem/nrf_modem_lib.h>

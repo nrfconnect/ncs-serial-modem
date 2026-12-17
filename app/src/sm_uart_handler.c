@@ -28,6 +28,15 @@ LOG_MODULE_REGISTER(sm_uart_handler, CONFIG_SM_LOG_LEVEL);
 const struct device *const sm_uart_dev = DEVICE_DT_GET(DT_CHOSEN(ncs_sm_uart));
 uint32_t sm_uart_baudrate;
 
+#define SM_UART_NODE DT_PARENT(DT_CHOSEN(ncs_sm_uart))
+
+/* Without hardware flow control, a TIMER is required to count RX bytes and avoid data loss. */
+BUILD_ASSERT(DT_PROP(SM_UART_NODE, hw_flow_control) || DT_NODE_HAS_PROP(SM_UART_NODE, timer),
+	     "SM UART needs either hw-flow-control or a 'timer' property for RX byte counting");
+BUILD_ASSERT(COND_CODE_1(DT_NODE_HAS_PROP(SM_UART_NODE, timer),
+			 (DT_NODE_HAS_STATUS_OKAY(DT_PHANDLE(SM_UART_NODE, timer))), (1)),
+	     "The TIMER referenced by the SM UART 'timer' property must have status = \"okay\"");
+
 static int sm_uart_pipe_init_internal(void);
 struct rx_buf_t {
 	atomic_t ref_counter;
@@ -275,11 +284,10 @@ static int tx_start(void)
 		return -EAGAIN;
 	}
 
-	len = ring_buf_get_claim(&tx_buf, &buf, ring_buf_capacity_get(&tx_buf));
+	len = ring_buf_get_ptr(&tx_buf, &buf, 0);
 	err = uart_tx(sm_uart_dev, buf, len, SYS_FOREVER_US);
 	if (err) {
 		LOG_ERR("UART TX error: %d", err);
-		ring_buf_get_finish(&tx_buf, 0);
 		return err;
 	}
 
@@ -320,10 +328,12 @@ static void uart_callback(const struct device *dev, struct uart_event *evt, void
 	switch (evt->type) {
 	case UART_TX_DONE:
 	case UART_TX_ABORTED:
-		err = ring_buf_get_finish(&tx_buf, evt->data.tx.len);
+		err = (evt->data.tx.len > ring_buf_size_get(&tx_buf)) ? -EINVAL : 0;
 		if (err) {
 			LOG_ERR("UART_TX_%s failed: %d",
 				(evt->type == UART_TX_DONE) ? "DONE" : "ABORTED", err);
+		} else {
+			ring_buf_consume(&tx_buf, evt->data.tx.len);
 		}
 		if (ring_buf_is_empty(&tx_buf) ||
 		    (evt->type == UART_TX_ABORTED &&
@@ -394,10 +404,7 @@ void sm_uart_tx_flush(void)
 {
 	k_timepoint_t timeout = sys_timepoint_calc(K_SECONDS(5));
 
-	/* Note: ring_buf_is_empty() returns true, even if ring_buf_get_finish()
-	 * has not been called yet, so compare the free space instead.
-	 */
-	while ((ring_buf_space_get(&tx_buf) != ring_buf_capacity_get(&tx_buf))
+	while (!ring_buf_is_empty(&tx_buf)
 	       && atomic_test_bit(&uart_state, SM_UART_STATE_TX_ENABLED_BIT)) {
 		sm_wait_for_pipe_event(&sm_pipe.pipe, Z_PIPE_TRANSMIT_IDLE_BIT);
 
