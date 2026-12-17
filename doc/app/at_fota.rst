@@ -144,7 +144,7 @@ Example
 
 ::
 
-   application firmware download and update
+   // Application firmware download and update
    AT#XFOTA=1,"http://remote.host/fota/sm_app_update.bin"
    OK
    #XFOTA: 1,0,0
@@ -155,12 +155,12 @@ Example
    Ready
    #XFOTA: 5,0
 
-   read modem DFU info
+   // Read modem DFU info
    AT#XFOTA=7
    #XFOTA: 294912,0
    OK
 
-   modem firmware download and update
+   // Modem firmware download and update
    AT#XFOTA=2,"http://remote.host/fota/mfw_nrf9151_update_from_2.0.2_to_2.0.3.bin"
    OK
    #XFOTA: 1,0,0
@@ -171,20 +171,20 @@ Example
    #XMODEMRESET: 0
    OK
 
-   read modem DFU info
+   // Read modem DFU info
    AT#XFOTA=7
    #XFOTA: 294912,2621440
    OK
 
-   erase modem DFU area for next modem delta update (optional)
+   // Erase modem DFU area for next modem delta update (optional)
    AT#XFOTA=9
    OK
 
-   MCUboot bootloader update
+   // MCUboot bootloader update
    AT#XBOOTINFO=1
    #XBOOTINFO: 0
    OK
-   AT#XFOTA=5,"https://remote.host/fota/signed_by_mcuboot_and_b0_s1_image.bin",42
+   AT#XFOTA=5,"https://remote.host/fota/signed_by_mcuboot_and_b0_mcuboot_s1_variant.bin",42
    OK
    #XFOTA: 1,0,0
    ...
