@@ -2016,6 +2016,89 @@ void test_mqtt_broker_disconnect_recovery(void)
 	assert_mqtt_reconnects();
 }
 
+/* Transport of the last CONNECT. */
+static struct {
+	enum mqtt_transport_type type;
+	sec_tag_t sec_tag;
+	int session_cache;
+} connect_tls;
+
+static int mqtt_connect_tls_stub(struct mqtt_client *client, int num_calls)
+{
+	const struct mqtt_sec_config *cfg = &client->transport.tls.config;
+
+	ARG_UNUSED(num_calls);
+
+	connect_tls.type = client->transport.type;
+	connect_tls.sec_tag = cfg->sec_tag_count > 0 ? cfg->sec_tag_list[0] : SEC_TAG_TLS_INVALID;
+	connect_tls.session_cache = cfg->session_cache;
+	return 0;
+}
+
+/* Connect over TLS with con_cmd, check the read response, and disconnect. */
+static void mqtt_connect_tls(const char *con_cmd, const char *expected_read)
+{
+	memset(&connect_tls, 0, sizeof(connect_tls));
+	send_at_command("AT#XMQTTCFG=\"test_client\",60,1\r\n");
+	clear_captured_response();
+	__cmock_zsock_getaddrinfo_Stub(getaddrinfo_stub);
+	__cmock_zsock_freeaddrinfo_Ignore();
+	__cmock_mqtt_connect_Stub(mqtt_connect_tls_stub);
+	send_at_command(con_cmd);
+	__cmock_mqtt_connect_Stub(NULL);
+	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(), "OK"));
+	TEST_ASSERT_EQUAL(MQTT_TRANSPORT_SECURE, connect_tls.type);
+	TEST_ASSERT_EQUAL_INT(42, connect_tls.sec_tag);
+
+	clear_captured_response();
+	send_at_command("AT#XMQTTCON?\r\n");
+	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(), expected_read));
+	mqtt_disconnect_ok();
+}
+
+/*
+ * Test: <session_cache> enables the TLS session cache for one connection only.
+ */
+void test_mqtt_connect_tls_session_cache(void)
+{
+	mqtt_connect_tls("AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",8883,42,1\r\n",
+			 "#XMQTTCON: 1,\"test_client\",\"broker.example.com\",8883,42,1\r\n");
+	TEST_ASSERT_EQUAL(TLS_SESSION_CACHE_ENABLED, connect_tls.session_cache);
+
+	mqtt_connect_tls("AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",8883,42\r\n",
+			 "#XMQTTCON: 1,\"test_client\",\"broker.example.com\",8883,42,0\r\n");
+	TEST_ASSERT_EQUAL(TLS_SESSION_CACHE_DISABLED, connect_tls.session_cache);
+
+	mqtt_connect_tls("AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",8883,42,1\r\n",
+			 "#XMQTTCON: 1,\"test_client\",\"broker.example.com\",8883,42,1\r\n");
+	mqtt_connect_tls("AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",8883,42,0\r\n",
+			 "#XMQTTCON: 1,\"test_client\",\"broker.example.com\",8883,42,0\r\n");
+	TEST_ASSERT_EQUAL(TLS_SESSION_CACHE_DISABLED, connect_tls.session_cache);
+
+	send_at_command("AT#XMQTTCON=?\r\n");
+	TEST_ASSERT_NOT_NULL(strstr(get_captured_response(), ",<sec_tag>,<session_cache>\r\n"));
+}
+
+/*
+ * Test: <session_cache> is rejected without a security tag or with an invalid value.
+ */
+void test_mqtt_connect_tls_session_cache_invalid(void)
+{
+	static const char *const cmds[] = {
+		"AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",8883,42,2\r\n",
+		"AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",1883,,1\r\n",
+		"AT#XMQTTCON=1,\"\",\"\",\"broker.example.com\",1883,-1,1\r\n",
+	};
+
+	for (size_t i = 0; i < ARRAY_SIZE(cmds); i++) {
+		clear_captured_response();
+		send_at_command(cmds[i]);
+		TEST_ASSERT_NOT_NULL(strstr(get_captured_response(), "ERROR"));
+		assert_mqtt_disconnected();
+	}
+	assert_mqtt_reconnects();
+}
+
 /*
  * Test: The client connects using MQTT 3.1.1 when the version is omitted.
  */
