@@ -245,6 +245,20 @@ config SM_PGPS_INJECT_FIX_DATA
 
 endif # SM_GNSS
 
+config SM_WIFI_SCAN
+	bool "Modem Wi-Fi scanning support"
+	depends on SM_NRF9251_SUPPORT && !WIFI_NRF92
+	help
+	  Enable the shared modem Wi-Fi scan interface. It cannot be used with
+	  the nRF92 Wi-Fi driver because both register the modem scan callback.
+
+config SM_AT_WIFI
+	bool "Wi-Fi scan AT command"
+	default y
+	depends on SM_WIFI_SCAN
+	help
+	  Enable AT#XWIFISCAN and its scan result notifications.
+
 config SM_ICMP
 	bool "ICMP ping support"
 	default y

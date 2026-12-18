@@ -1,0 +1,6 @@
+tests:
+  serial_modem.unit_test.wifi_scan:
+    platform_allow:
+      - native_sim
+    integration_platforms:
+      - native_sim
