@@ -501,7 +501,7 @@ Syntax
 
 ::
 
-   AT#XMQTTCON=<op>[,<username>,<password>,<url>,<port>[,<sec_tag>]]
+   AT#XMQTTCON=<op>[,<username>,<password>,<url>,<port>[,<sec_tag>[,<session_cache>]]]
 
 The parameters and their defined values are the following:
 
@@ -529,6 +529,14 @@ The parameters and their defined values are the following:
 <sec_tag>
    Integer.
    The credential of the security tag used for establishing a secure connection.
+
+<session_cache> |badge_nrf91m1_v2_0_1|
+   Integer.
+   TLS session caching, which lets the next connection resume the TLS session with a shorter handshake if the broker supports it.
+   Requires ``<sec_tag>``.
+
+   * ``0`` - Disabled (default).
+   * ``1`` - Enabled.
 
 .. only:: not nrf91m1
 
@@ -579,6 +587,23 @@ Connect again without ``AT#XMQTTCON=0``:
    OK
    #XMQTTEVT: 0,0
 
+Connect with TLS using the security tag ``42`` and TLS session caching.
+After a disconnect, the next connection with session caching can resume the TLS session:
+
+::
+
+   AT#XMQTTCON=1,"","","mqtt.server.com",8883,42,1
+   OK
+   #XMQTTEVT: 0,0
+
+   AT#XMQTTCON=0
+   OK
+   #XMQTTEVT: 1,0
+
+   AT#XMQTTCON=1,"","","mqtt.server.com",8883,42,1
+   OK
+   #XMQTTEVT: 0,0
+
 Read command
 ------------
 
@@ -596,7 +621,7 @@ Response syntax
 
 ::
 
-   #XMQTTCON: <status>[,<client_id>,<url>,<port>[,<sec_tag>]]
+   #XMQTTCON: <status>[,<client_id>,<url>,<port>[,<sec_tag>,<session_cache>]]
 
 The parameters and their defined values are the following:
 
@@ -624,6 +649,14 @@ The parameters and their defined values are the following:
    The credential of the security tag used for establishing a secure connection.
    Present only when ``<status>`` is ``1`` and the connection uses a security tag.
 
+<session_cache> |badge_nrf91m1_v2_0_1|
+   Integer.
+   Whether TLS session caching is enabled for the connection.
+   Present only when ``<sec_tag>`` is present.
+
+   * ``0`` - Disabled.
+   * ``1`` - Enabled.
+
 Examples
 ~~~~~~~~
 
@@ -631,6 +664,12 @@ Examples
 
    AT#XMQTTCON?
    #XMQTTCON: 1,"MyMQTT-Client-ID","mqtt.server.com",1883
+   OK
+
+::
+
+   AT#XMQTTCON?
+   #XMQTTCON: 1,"MyMQTT-Client-ID","mqtt.server.com",8883,42,1
    OK
 
 Test command
@@ -650,7 +689,7 @@ Response syntax
 
 ::
 
-   #XMQTTCON: (list of op),<username>,<password>,<url>,<port>,<sec_tag>
+   #XMQTTCON: (list of op),<username>,<password>,<url>,<port>,<sec_tag>,<session_cache>
 
 Examples
 ~~~~~~~~
@@ -658,7 +697,7 @@ Examples
 ::
 
    AT#XMQTTCON=?
-   #XMQTTCON: (0,1,2),<username>,<password>,<url>,<port>,<sec_tag>
+   #XMQTTCON: (0,1,2),<username>,<password>,<url>,<port>,<sec_tag>,<session_cache>
    OK
 
 .. _SM_AT_MQTT_XMQTTMSG:

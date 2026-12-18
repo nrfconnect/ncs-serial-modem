@@ -35,6 +35,8 @@ target_compile_options(app PRIVATE
 if(CONFIG_SM_TEST_MQTT_VERSION_5_0)
   zephyr_compile_definitions(CONFIG_MQTT_VERSION_5_0=1)
 endif()
+# The MQTT library is mocked, so only the TLS fields of its header are needed.
+zephyr_compile_definitions(CONFIG_MQTT_LIB_TLS=1)
 
 # Generate CMock mocks for external dependencies
 cmock_handle(${ZEPHYR_BASE}/../nrfxlib/nrf_modem/include/nrf_modem.h)
