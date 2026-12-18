@@ -111,6 +111,7 @@ static struct sm_mqtt_ctx {
 	struct mqtt_utf8 username;
 	struct mqtt_utf8 password;
 	sec_tag_t sec_tag;
+	bool session_cache; /* TLS session cache for resumption, only with sec_tag */
 	union {
 		struct sockaddr_in  broker;
 		struct sockaddr_in6 broker6;
@@ -1121,6 +1122,8 @@ static int do_mqtt_connect(void)
 		tls_config->sec_tag_count = 1;
 		tls_config->sec_tag_list  = (int *)&ctx.sec_tag;
 		tls_config->hostname      = mqtt_conn->broker_url;
+		tls_config->session_cache =
+			ctx.session_cache ? TLS_SESSION_CACHE_ENABLED : TLS_SESSION_CACHE_DISABLED;
 		client.transport.type     = MQTT_TRANSPORT_SECURE;
 	} else {
 		client.transport.type     = MQTT_TRANSPORT_NON_SECURE;
@@ -1579,11 +1582,25 @@ STATIC int handle_at_mqtt_connect(enum at_parser_cmd_type cmd_type, struct at_pa
 				goto release;
 			}
 			ctx.sec_tag = SEC_TAG_TLS_INVALID;
+			ctx.session_cache = false;
 			if (param_count > 6) {
 				err = at_parser_num_get(parser, 6, &ctx.sec_tag);
 				if (err) {
 					goto release;
 				}
+			}
+			if (param_count > 7) {
+				uint16_t session_cache;
+
+				err = at_parser_num_get(parser, 7, &session_cache);
+				if (err) {
+					goto release;
+				}
+				if (session_cache > 1 || ctx.sec_tag == SEC_TAG_TLS_INVALID) {
+					err = -EINVAL;
+					goto release;
+				}
+				ctx.session_cache = (session_cache == 1);
 			}
 			ctx.family = (op == MQTTC_CONNECT) ? NET_AF_INET : NET_AF_INET6;
 			err = do_mqtt_connect();
@@ -1610,9 +1627,9 @@ STATIC int handle_at_mqtt_connect(enum at_parser_cmd_type cmd_type, struct at_pa
 	case AT_PARSER_CMD_TYPE_READ:
 		if (ctx.connected) {
 			if (ctx.sec_tag != SEC_TAG_TLS_INVALID) {
-				rsp_send("\r\n#XMQTTCON: %d,\"%s\",\"%s\",%d,%d\r\n",
+				rsp_send("\r\n#XMQTTCON: %d,\"%s\",\"%s\",%d,%d,%d\r\n",
 					 ctx.connected, mqtt_clientid, mqtt_conn->broker_url,
-					 mqtt_broker_port, ctx.sec_tag);
+					 mqtt_broker_port, ctx.sec_tag, ctx.session_cache);
 			} else {
 				rsp_send("\r\n#XMQTTCON: %d,\"%s\",\"%s\",%d\r\n",
 					 ctx.connected, mqtt_clientid, mqtt_conn->broker_url,
@@ -1626,7 +1643,7 @@ STATIC int handle_at_mqtt_connect(enum at_parser_cmd_type cmd_type, struct at_pa
 
 	case AT_PARSER_CMD_TYPE_TEST:
 		rsp_send("\r\n#XMQTTCON: (%d,%d,%d),<username>,"
-			 "<password>,<url>,<port>,<sec_tag>\r\n",
+			 "<password>,<url>,<port>,<sec_tag>,<session_cache>\r\n",
 			 MQTTC_DISCONNECT, MQTTC_CONNECT, MQTTC_CONNECT6);
 		err = 0;
 		break;
