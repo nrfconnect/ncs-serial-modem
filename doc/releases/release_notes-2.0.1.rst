@@ -25,6 +25,7 @@ This release is based on the |NCS| v3.4.3 release.
     * The ``<msg_expiry>`` parameter to the ``AT#XMQTTPUB`` command, and the ``<with_will>`` parameter to the ``AT#XMQTTCON`` command.
     * Reason codes in the ``#XMQTTEVT`` notification.
 
+  * Support for TLS session cache in the ``AT#XMQTTCON`` command.
   * Support for SoftSIM with the ``AT#XSOFTSIMPROVISION`` command to provision a SoftSIM profile.
   * Support for nuSIM.
   * The ``AT#XPING`` command to have a Kconfig option ``CONFIG_SM_ICMP`` to disable it.
