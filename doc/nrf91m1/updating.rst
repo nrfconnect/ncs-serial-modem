@@ -66,6 +66,9 @@ Unzip a package to get the images that the update procedures send to the |SM|.
 Application firmware images
 ===========================
 
+.. note::
+   The :file:`serial_modem_nrf91m1_2.0.1.zip` package is not yet available on the downloads page as the release was postponed.
+
 The application firmware packages are available on the `nRF91M1 Downloads`_ page.
 The nRF91M1 SiPs are always programmed in production with the application firmware v2.0.0.
 The latest release is v2.0.1.
