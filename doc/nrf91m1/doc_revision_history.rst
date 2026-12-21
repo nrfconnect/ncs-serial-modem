@@ -24,6 +24,11 @@ For functional changes, see the :ref:`sm_release_notes_nrf91m1`.
    +--------------+----------+----------------------------------------------------------------+
    | Date         | Version  | Description                                                    |
    +==============+==========+================================================================+
+   | 22-Dec-2026  | 1.2      | Release v2.0.1 postponed.                                      |
+   |              |          |                                                                |
+   |              |          | - The application firmware release v2.0.1 was postponed.       |
+   |              |          |   Release notes were removed for now.                          |
+   +--------------+----------+----------------------------------------------------------------+
    | 17-Dec-2026  | 1.1      | Major update.                                                  |
    |              |          |                                                                |
    |              |          | - A number of updates and fixes throughout the document.       |

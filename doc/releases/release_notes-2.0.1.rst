@@ -1,5 +1,9 @@
-Release notes for |SM| v2.0.1
-#############################
+Release notes for |SM| v2.0.1 (working draft)
+#############################################
+
+.. note::
+   This is a working draft.
+   The |SM| v2.0.1 release has not been published yet, and the contents of this page are subject to change.
 
 This page lists changes and updates as compared to the latest official release (v2.0.0).
 For more information refer to the following section.
