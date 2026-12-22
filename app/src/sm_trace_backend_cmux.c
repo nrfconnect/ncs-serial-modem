@@ -16,7 +16,8 @@ LOG_MODULE_REGISTER(modem_trace_backend, CONFIG_MODEM_TRACE_BACKEND_LOG_LEVEL);
 static K_SEM_DEFINE(tx_idle_sem, 0, 1);
 
 static trace_backend_processed_cb trace_processed_callback;
-static struct modem_pipe *trace_pipe;
+/* Set to NULL from the pipe event handler, so it is only read once per use. */
+static atomic_ptr_t trace_pipe;
 
 static void modem_pipe_event_handler(struct modem_pipe *pipe,
 				     enum modem_pipe_event event, void *user_data)
@@ -28,11 +29,11 @@ static void modem_pipe_event_handler(struct modem_pipe *pipe,
 		break;
 	case MODEM_PIPE_EVENT_CLOSED:
 		LOG_INF("Trace pipe closed");
-		trace_pipe = NULL;
+		atomic_ptr_set(&trace_pipe, NULL);
 		break;
 	case MODEM_PIPE_EVENT_OPENED:
 		LOG_INF("Trace pipe opened");
-		trace_pipe = pipe;
+		atomic_ptr_set(&trace_pipe, pipe);
 		break;
 	default:
 		break;
@@ -46,16 +47,17 @@ int trace_backend_init(trace_backend_processed_cb trace_processed_cb)
 	}
 
 	trace_processed_callback = trace_processed_cb;
-	trace_pipe = NULL;
+	atomic_ptr_set(&trace_pipe, NULL);
 
 	return 0;
 }
 
 int trace_backend_deinit(void)
 {
-	if (trace_pipe) {
-		modem_pipe_release(trace_pipe);
-		trace_pipe = NULL;
+	struct modem_pipe *pipe = atomic_ptr_set(&trace_pipe, NULL);
+
+	if (pipe) {
+		modem_pipe_release(pipe);
 	}
 	return 0;
 }
@@ -67,17 +69,19 @@ void sm_trace_backend_attach(struct modem_pipe *pipe)
 
 void sm_trace_backend_detach(void)
 {
-	if (trace_pipe) {
-		modem_pipe_release(trace_pipe);
-		trace_pipe = NULL;
+	struct modem_pipe *pipe = atomic_ptr_set(&trace_pipe, NULL);
+
+	if (pipe) {
+		modem_pipe_release(pipe);
 	}
 }
 
 int trace_backend_write(const void *data, size_t len)
 {
 	int ret = 0;
+	struct modem_pipe *pipe = atomic_ptr_get(&trace_pipe);
 
-	if (!trace_pipe || !sm_pipe_is_open(trace_pipe)) {
+	if (!pipe || !sm_pipe_is_open(pipe)) {
 		LOG_DBG_RATELIMIT("Trace pipe closed, dropped %u B", len);
 		trace_processed_callback(len);
 		return len;
@@ -95,7 +99,7 @@ int trace_backend_write(const void *data, size_t len)
 		return -EAGAIN;
 	}
 
-	ret = modem_pipe_transmit(trace_pipe, data, len);
+	ret = modem_pipe_transmit(pipe, data, len);
 	if (ret < 0) {
 		LOG_WRN("TX error: %d, dropped %u B", ret, len);
 		trace_processed_callback(len);
