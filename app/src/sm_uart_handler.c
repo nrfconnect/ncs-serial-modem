@@ -339,7 +339,14 @@ static void uart_callback(const struct device *dev, struct uart_event *evt, void
 			/* TX buffer is empty or we aborted due to TX being disabled. */
 			k_sem_give(&tx_done_sem);
 		} else {
-			tx_start();
+			err = tx_start();
+			if (err) {
+				/* Return the token, otherwise TX would stall. */
+				if (err != -EAGAIN) {
+					LOG_ERR("TX %s failed: %d", "restart", err);
+				}
+				k_sem_give(&tx_done_sem);
+			}
 		}
 		uart_callback_notify_pipe_transmit_idle();
 		break;
