@@ -281,4 +281,4 @@ References
 * :ref:`serial_modem_app`
 * :ref:`Zephyr Networking <zephyr:networking>`
 * :ref:`Zephyr Network APIs <zephyr:net_apis>`
-* :doc:`Zephyr Modem modules <zephyr:services/modem/index>`
+* :doc:`Zephyr Modem modules <zephyr:services/connectivity/modem/index>`
