@@ -260,6 +260,11 @@ static int gnss_startup(void)
 
 #if defined(CONFIG_NRF_CLOUD_PGPS)
 	if (gnss_cloud_assistance) {
+		/* Initialize only once, as every initialization creates the downloader thread
+		 * again, which fails when the thread is already running.
+		 */
+		static bool pgps_initialized;
+
 		struct nrf_cloud_pgps_init_param param = {
 			.event_handler = pgps_event_handler,
 			/* Storage is defined by CONFIG_NRF_CLOUD_PGPS_STORAGE. */
@@ -267,13 +272,16 @@ static int gnss_startup(void)
 			.storage_size = 0u
 		};
 
-		/* This will automatically download P-GPS data
-		 * from the cloud in case any is missing.
-		 */
-		ret = nrf_cloud_pgps_init(&param);
-		if (ret) {
-			LOG_ERR("P-GPS init failed: %d", ret);
-			return ret;
+		if (!pgps_initialized) {
+			/* This will automatically download P-GPS data
+			 * from the cloud in case any is missing.
+			 */
+			ret = nrf_cloud_pgps_init(&param);
+			if (ret) {
+				LOG_ERR("P-GPS init failed: %d", ret);
+				return ret;
+			}
+			pgps_initialized = true;
 		}
 	}
 #endif
