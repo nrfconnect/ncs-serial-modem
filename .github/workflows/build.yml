@@ -33,8 +33,8 @@ jobs:
       contents: read
     runs-on: ubuntu-24.04
     env:
-      # Nightly/manual full builds may fetch nuSIM when serial_modem.nusim exists in sample.yaml (see Prepare west).
-      WEST_ADD_NUSIM_REPO: >-
+      # Nightly/manual full builds may fetch optional west manifest groups (see Prepare west).
+      WEST_FETCH_OPTIONAL_MANIFEST_GROUPS: >-
         ${{ github.event_name != 'pull_request' && inputs.trigger_source != 'release-workflow' && (
           inputs.trigger_source == 'nightly-workflow' || github.event_name == 'workflow_dispatch'
         ) }}
@@ -62,13 +62,19 @@ jobs:
         run: |
           python3 -m pip install west
           west init -l serial_modem
+          manifest_group_filter=""
           use_nusim_west=false
-          # Nightly/manual full builds fetch nuSIM repo when serial_modem.nusim exists in sample.yaml (see Prepare west).
-          if [ "$WEST_ADD_NUSIM_REPO" = "true" ] && grep -qE '^  serial_modem\.nusim:' serial_modem/app/sample.yaml; then
-            use_nusim_west=true
+          if [ "$WEST_FETCH_OPTIONAL_MANIFEST_GROUPS" = "true" ]; then
+            manifest_group_filter="+softsim"
+            if grep -qE '^  serial_modem\.nusim:' serial_modem/app/sample.yaml; then
+              manifest_group_filter="${manifest_group_filter},+nusim"
+              use_nusim_west=true
+            fi
+          fi
+          if [ -n "$manifest_group_filter" ]; then
+            west config manifest.group-filter -- "${manifest_group_filter}"
           fi
           if [ "$use_nusim_west" = "true" ]; then
-            west config manifest.group-filter -- +nusim
             git config --global credential.helper ""
             git config --global --add credential.helper store
             echo "https://x-access-token:${WEST_TOKEN}@github.com" >> ~/.git-credentials
@@ -169,6 +175,7 @@ jobs:
           NRF54L15DK_DIR=twister-out/nrf54l15dk_nrf54l15_cpuapp/zephyr_gnu/serial_modem/samples
 
           # Create release bundle: merged hex, Kconfig, signed images, elf, DFU zip
+          # Optional 7th argument: premerged hex under src_dir (skip ncs-mergehex; SoftSIM uses merged.hex)
           zip_artifacts() {
             local app_build_dir="$1"
             local src_dir="$2"
@@ -176,12 +183,17 @@ jobs:
             local host="$4"
             local merged_hex="$5"
             local app_src_dir="$6"
+            local premerged_hex="${7:-}"
             local temp root
             root=$(pwd)
             temp=$(mktemp -d)
 
-            ../nrfutil toolchain-manager launch -- west ncs-mergehex --no-rebuild --build-dir "${root}/${src_dir}" "${root}/${app_src_dir}/mergehex.yaml"
-            cp "${src_dir}/${merged_hex}" "${temp}/${base}.hex"
+            if [ -n "$premerged_hex" ]; then
+              cp "${src_dir}/${premerged_hex}" "${temp}/${base}.hex"
+            else
+              ../nrfutil toolchain-manager launch -- west ncs-mergehex --no-rebuild --build-dir "${root}/${src_dir}" "${root}/${app_src_dir}/mergehex.yaml"
+              cp "${src_dir}/${merged_hex}" "${temp}/${base}.hex"
+            fi
             cp "${src_dir}/${app_build_dir}/zephyr/.config" "${temp}/${base}.config"
             cp "${src_dir}/${app_build_dir}/zephyr/zephyr.elf" "${temp}/${base}.elf"
             cp "${src_dir}/${app_build_dir}/zephyr/zephyr.dts" "${temp}/${base}.dts"
@@ -213,9 +225,12 @@ jobs:
           # nRF54L15 DK PPP shell build
           zip_artifacts "sm_ppp_shell" "${NRF54L15DK_DIR}/sm_ppp_shell/sample.sm_ppp_shell" "sm_ppp_shell_${VERSION}_nrf54l15dk" 1 "merged_nrf54l15dk.hex" "samples/sm_ppp_shell"
 
-          # nuSIM zip for manual dispatch when twister built it (not included in release zip)
+          # nuSIM / SoftSIM zips for manual dispatch when twister built them (not in release zip)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -d "${NRF9151DK_DIR}/serial_modem.nusim" ]; then
             zip_artifacts "app" "${NRF9151DK_DIR}/serial_modem.nusim" "serial_modem_${VERSION}_nusim" 0 "merged_nrf9151dk.hex" "app"
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -d "${NRF9151DK_DIR}/serial_modem.softsim" ]; then
+            zip_artifacts "app" "${NRF9151DK_DIR}/serial_modem.softsim" "serial_modem_${VERSION}_softsim" 0 "" "app" "merged.hex"
           fi
 
       - name: Upload artifacts
