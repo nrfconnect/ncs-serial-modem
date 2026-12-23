@@ -260,7 +260,7 @@ The parameters and their defined values are the following:
       Application update
          * A negative error code - Confirming the new image after the first boot failed.
          * A positive error code - The swap type reported by MCUboot was not the one expected for a new image that is pending confirmation.
-           For example, ``5`` (``BOOT_SWAP_TYPE_FAIL``) means that the swap failed because the new image is not valid, and ``255`` (``BOOT_SWAP_TYPE_PANIC``) means that MCUboot failed to read the swap state from flash.
+           For example, ``1`` (``BOOT_SWAP_TYPE_NONE``) means that MCUboot rejected the image, ``5`` (``BOOT_SWAP_TYPE_FAIL``) means that the swap failed because the new image is not valid, and ``255`` (``BOOT_SWAP_TYPE_PANIC``) means that MCUboot failed to read the swap state from flash.
 
       Modem delta update
          The error codes are the ``NRF_MODEM_DFU_RESULT_*`` results reported by the modem:
