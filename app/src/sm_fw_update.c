@@ -69,8 +69,10 @@ void sm_fw_update_boot_check(void)
 	switch (type) {
 	/** Attempt to boot the contents of slot 0. */
 	case BOOT_SWAP_TYPE_NONE:
-		/* Normal boot, nothing happened, do nothing. */
-		return;
+		/* Normal boot, or, if an app FOTA is pending, MCUboot rejected
+		 * the update image (e.g. invalid signature) and erased it.
+		 */
+		break;
 	/** Swap to slot 1. Absent a confirm command, revert back on next boot. */
 	case BOOT_SWAP_TYPE_TEST:
 	/** Swap to slot 1, and permanently switch to booting its contents. */
